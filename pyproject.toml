@@ -20,7 +20,8 @@ dependencies = [
 
 [project.optional-dependencies]
 tray = ["pystray>=0.19", "Pillow>=9.0"]
-build = ["pyinstaller>=6.0", "pystray>=0.19", "Pillow>=9.0"]
+window = ["pywebview>=5.0"]
+build = ["pyinstaller>=6.0", "pystray>=0.19", "Pillow>=9.0", "pywebview>=5.0"]
 
 [project.scripts]
 netcut = "netcut.cli:main"

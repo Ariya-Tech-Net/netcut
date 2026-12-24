@@ -290,7 +290,8 @@ def cmd_web(args) -> None:
         cidr=getattr(args, "cidr", None),
     )
     serve(engine, host=args.host, port=args.port,
-          open_browser=not args.no_browser, tray=args.tray)
+          open_browser=not args.no_browser and not args.window,
+          tray=args.tray, window=args.window)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -349,6 +350,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="run with simulated devices/traffic (no Npcap or admin needed)",
     )
     sp.add_argument("--no-browser", action="store_true", help="do not auto-open the browser")
+    sp.add_argument("--window", action="store_true",
+                    help="open in a standalone desktop window (needs pywebview; no external browser)")
     sp.add_argument("--tray", action="store_true", help="run in the system tray (needs pystray)")
     sp.set_defaults(func=cmd_web)
 

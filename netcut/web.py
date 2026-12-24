@@ -753,8 +753,28 @@ def _run_tray(engine: "Engine", url: str, httpd) -> bool:
     return True
 
 
+def _run_window(engine: "Engine", url: str, httpd) -> bool:
+    """Open the dashboard in a native desktop window (embedded WebView2 on
+    Windows via pywebview) so no external browser is needed. Returns False if
+    pywebview is not installed."""
+    try:
+        import webview  # pywebview
+    except Exception:
+        return False
+    server_thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    server_thread.start()
+    try:
+        webview.create_window("netcut — LAN dashboard", url, width=1200, height=820)
+        webview.start()  # blocks until the window is closed
+    finally:
+        engine.shutdown()
+        httpd.server_close()
+    return True
+
+
 def serve(engine: Engine, host: str = "127.0.0.1", port: int = 8777,
-          open_browser: bool = True, tray: bool = False) -> None:
+          open_browser: bool = True, tray: bool = False,
+          window: bool = False) -> None:
     import atexit
     import threading
     import webbrowser
@@ -764,6 +784,14 @@ def serve(engine: Engine, host: str = "127.0.0.1", port: int = 8777,
     httpd = ThreadingHTTPServer((host, port), make_handler(engine))
     print(f"\n  netcut dashboard → {url}"
           f"{'   [DEMO MODE]' if engine.demo else ''}")
+
+    # Standalone-window mode: embedded native window, no external browser.
+    if window:
+        if _run_window(engine, url, httpd):
+            return
+        print("  (standalone window unavailable — install 'pywebview'. "
+              "Opening in your browser instead.)")
+        open_browser = True
 
     if open_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()

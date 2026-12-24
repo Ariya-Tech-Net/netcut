@@ -100,51 +100,68 @@
   details.log summary{padding:12px 16px;cursor:pointer;font-weight:600;color:var(--dim)}
   .logrow{font-family:var(--mono);font-size:12px;padding:5px 16px;border-top:1px solid var(--line);color:var(--dim)}
   .logrow b{color:var(--text)}
+  .lang{margin-inline-start:10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+      border-radius:999px;padding:6px 12px;font-size:12px;font-family:var(--sans);cursor:pointer}
+  .lang:hover{border-color:var(--accent2)}
+  /* RTL: mirror layout for Arabic & Persian */
+  [dir=rtl] .chips{margin-inline-start:auto;margin-inline-end:0}
+  [dir=rtl] .acts{justify-content:flex-start}
+  [dir=rtl] th{text-align:right}
+  [dir=rtl] #updated{margin-inline-start:0;margin-inline-end:auto}
+  [dir=rtl] .kv{direction:rtl}
+  [dir=rtl] .ip,[dir=rtl] .mac,[dir=rtl] .rate,[dir=rtl] .tot,[dir=rtl] .v{direction:ltr;unicode-bidi:plaintext}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b>net<span>cut</span></b><small>LAN dashboard</small></div>
+  <div class="brand"><b>net<span>cut</span></b><small data-i18n="subtitle">LAN dashboard</small></div>
   <div class="chips" id="chips"></div>
+  <select id="langSel" class="lang" onchange="setLang(this.value)" title="Language / اللغة / زبان / Dil">
+    <option value="en">🌐 EN · English</option>
+    <option value="ar">🌐 AR · العربية</option>
+    <option value="fa">🌐 FA · فارسی</option>
+    <option value="tr">🌐 TR · Türkçe</option>
+  </select>
 </header>
 
 <main>
   <div class="bar">
     <select id="ifaceSel" title="Network interface" onchange="switchIface()"></select>
-    <button class="primary" id="scanBtn" onclick="doScan()">Scan network</button>
+    <button class="primary" id="scanBtn" onclick="doScan()" data-i18n="scan">Scan network</button>
     <label class="muted" style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;user-select:none">
       <input type="checkbox" id="autoScanChk" checked onchange="toggleAutoScan()" style="accent-color:var(--accent)">
-      Auto-scan
+      <span data-i18n="autoscan">Auto-scan</span>
     </label>
-    <button class="ghost sm" id="monAllBtn" onclick="toggleMonitorAll()">Monitor all</button>
-    <button class="ghost sm" onclick="location.href='/api/export?format=csv'">Export CSV</button>
-    <button class="ghost sm" onclick="location.href='/api/export?format=json'">Export JSON</button>
-    <span class="muted" id="status">Ready.</span>
+    <button class="ghost sm" id="monAllBtn" onclick="toggleMonitorAll()" data-i18n="monAll">Monitor all</button>
+    <button class="ghost sm" onclick="location.href='/api/export?format=csv'" data-i18n="exportCsv">Export CSV</button>
+    <button class="ghost sm" onclick="location.href='/api/export?format=json'" data-i18n="exportJson">Export JSON</button>
+    <span class="muted" id="status" data-i18n="ready">Ready.</span>
     <span class="muted" style="margin-left:auto" id="updated"></span>
   </div>
 
   <table>
     <thead><tr>
-      <th>Device</th><th>Status</th><th>Rate (down / up)</th><th>Total</th>
-      <th style="text-align:right">Actions</th>
+      <th data-i18n="thDevice">Device</th><th data-i18n="thStatus">Status</th>
+      <th data-i18n="thRate">Rate (down / up)</th><th data-i18n="thTotal">Total</th>
+      <th style="text-align:right" data-i18n="thActions">Actions</th>
     </tr></thead>
     <tbody id="rows">
-      <tr><td colspan="5" class="muted" style="padding:28px;text-align:center">
+      <tr><td colspan="5" class="muted" style="padding:28px;text-align:center" data-i18n="emptyScan">
         Click <b>Scan network</b> to discover devices.</td></tr>
     </tbody>
   </table>
 
   <details class="log">
-    <summary>Activity log</summary>
+    <summary data-i18n="log">Activity log</summary>
     <div id="logbody"></div>
   </details>
 </main>
 
 <footer>
-  ⚠️ Use only on a network you own or administer. “Cut”, throttle and schedules use
-  ARP spoofing. In <b>demo mode</b> all devices and traffic are simulated — no packets are sent.
+  <span data-i18n="footWarn">⚠️ Use only on a network you own or administer. “Cut”, throttle and schedules use
+  ARP spoofing. In <b>demo mode</b> all devices and traffic are simulated — no packets are sent.</span>
   <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-align:center">
-    Open source · built by
+    <span data-i18n="footOpen">Open source · built by</span>
     <a href="http://ariya-tech.net/" target="_blank" rel="noopener"
        style="color:var(--accent2);text-decoration:none;font-weight:600">Ariya-Tech</a>
     · <span style="font-family:var(--mono)">ariya-tech.net</span>
@@ -161,6 +178,112 @@ let lastState = {devices:[], schedules:[], throttle:{}, audit:[]};
 let monitorAll = false, maxTraffic = 1, openIp = null, liveOn = false;
 const $ = s => document.querySelector(s);
 
+/* ---------------- i18n (EN / AR / FA / TR) ---------------- */
+const I18N = {
+  en:{subtitle:"LAN dashboard",scan:"Scan network",autoscan:"Auto-scan",monAll:"Monitor all",monStopAll:"Stop all",
+    exportCsv:"Export CSV",exportJson:"Export JSON",ready:"Ready.",scanning:"Scanning subnet…",
+    foundN:"{n} device(s) found.",scanErr:"Scan error.",switching:"Switching to {n}…",
+    thDevice:"Device",thStatus:"Status",thRate:"Rate (down / up)",thTotal:"Total",thActions:"Actions",
+    emptyScan:"Click <b>Scan network</b> to discover devices.",emptyNone:"No devices found.",
+    live:"live",polling:"polling",demo:"DEMO MODE",notAdmin:"not admin — cut/monitor may not send",
+    iface:"iface",host:"host",gateway:"gateway",subnet:"subnet",new:"NEW",
+    pGateway:"gateway",pSelf:"this host",pCut:"cut",pScheduled:"scheduled",pOnline:"online",pThrottled:"throttled",
+    log:"Activity log",logEmpty:"No activity yet.",
+    footWarn:"⚠️ Use only on a network you own or administer. “Cut”, throttle and schedules use ARP spoofing. In <b>demo mode</b> all devices and traffic are simulated — no packets are sent.",
+    footOpen:"Open source · built by",
+    tipCut:"Cut internet",tipRestore:"Restore internet",tipMon:"Monitor traffic",tipStopMon:"Stop monitoring",
+    tipManage:"Manage / details",tipDetails:"Details",
+    tCut:"Cut {ip}",tRestore:"Restored {ip}",tMon:"Monitoring {ip}",tStop:"Stopped {ip}",tRenamed:"Renamed",
+    tSwitched:"Switched to {n}",tSchedAdded:"Schedule added",tThrOn:"Throttling {p}%",tThrOff:"Throttle off",
+    identity:"Identity",mIp:"IP",mMac:"MAC",mVendor:"Vendor",mType:"Type",firstSeen:"First seen",lastSeen:"Last seen",
+    friendlyName:"Friendly name",saveName:"Save name",traffic:"Traffic",downTotal:"Down total",upTotal:"Up total",
+    downRate:"Down rate",upRate:"Up rate",packets:"Packets",dnsLookups:"DNS lookups",ports:"Ports",
+    throttleTitle:"Bandwidth limit (throttle)",apply:"Apply",
+    throttleHint:"Drops ~this share of the device's traffic (approximate, duty-cycled).",
+    schedTitle:"Scheduled cut",schedTo:"to",add:"Add",enabled:"enabled",paused:"paused",
+    pause:"Pause",resume:"Resume",remove:"Remove",noSchedules:"No schedules."},
+  ar:{subtitle:"لوحة الشبكة المحلية",scan:"فحص الشبكة",autoscan:"فحص تلقائي",monAll:"مراقبة الكل",monStopAll:"إيقاف الكل",
+    exportCsv:"تصدير CSV",exportJson:"تصدير JSON",ready:"جاهز.",scanning:"جارٍ فحص الشبكة…",
+    foundN:"تم العثور على {n} جهاز.",scanErr:"خطأ في الفحص.",switching:"التبديل إلى {n}…",
+    thDevice:"الجهاز",thStatus:"الحالة",thRate:"المعدل (تنزيل / رفع)",thTotal:"الإجمالي",thActions:"إجراءات",
+    emptyScan:"اضغط <b>فحص الشبكة</b> لاكتشاف الأجهزة.",emptyNone:"لا توجد أجهزة.",
+    live:"مباشر",polling:"استطلاع",demo:"وضع تجريبي",notAdmin:"بدون صلاحيات مسؤول — قد لا يعمل القطع/المراقبة",
+    iface:"الواجهة",host:"المضيف",gateway:"البوابة",subnet:"الشبكة الفرعية",new:"جديد",
+    pGateway:"البوابة",pSelf:"هذا الجهاز",pCut:"مقطوع",pScheduled:"مجدول",pOnline:"متصل",pThrottled:"مقيّد",
+    log:"سجل النشاط",logEmpty:"لا يوجد نشاط بعد.",
+    footWarn:"⚠️ استخدمه فقط على شبكة تملكها أو تديرها. يستخدم «القطع» والتقييد والجدولة تسميم ARP. في <b>الوضع التجريبي</b> جميع الأجهزة والبيانات محاكاة — لا تُرسل أي حزم.",
+    footOpen:"مفتوح المصدر · من تطوير",
+    tipCut:"قطع الإنترنت",tipRestore:"استعادة الإنترنت",tipMon:"مراقبة البيانات",tipStopMon:"إيقاف المراقبة",
+    tipManage:"إدارة / تفاصيل",tipDetails:"تفاصيل",
+    tCut:"تم قطع {ip}",tRestore:"تمت استعادة {ip}",tMon:"مراقبة {ip}",tStop:"تم إيقاف {ip}",tRenamed:"تمت التسمية",
+    tSwitched:"تم التبديل إلى {n}",tSchedAdded:"تمت إضافة الجدولة",tThrOn:"تقييد {p}٪",tThrOff:"إلغاء التقييد",
+    identity:"الهوية",mIp:"IP",mMac:"MAC",mVendor:"المُصنّع",mType:"النوع",firstSeen:"أول ظهور",lastSeen:"آخر ظهور",
+    friendlyName:"اسم ودّي",saveName:"حفظ الاسم",traffic:"البيانات",downTotal:"إجمالي التنزيل",upTotal:"إجمالي الرفع",
+    downRate:"معدل التنزيل",upRate:"معدل الرفع",packets:"الحزم",dnsLookups:"عمليات DNS",ports:"المنافذ",
+    throttleTitle:"حد النطاق (تقييد)",apply:"تطبيق",
+    throttleHint:"يُسقِط ~هذه النسبة من بيانات الجهاز (تقريبي).",
+    schedTitle:"قطع مجدول",schedTo:"إلى",add:"إضافة",enabled:"مُفعّل",paused:"متوقف",
+    pause:"إيقاف مؤقت",resume:"استئناف",remove:"إزالة",noSchedules:"لا توجد جداول."},
+  fa:{subtitle:"داشبورد شبکه محلی",scan:"اسکن شبکه",autoscan:"اسکن خودکار",monAll:"پایش همه",monStopAll:"توقف همه",
+    exportCsv:"خروجی CSV",exportJson:"خروجی JSON",ready:"آماده.",scanning:"در حال اسکن شبکه…",
+    foundN:"{n} دستگاه پیدا شد.",scanErr:"خطای اسکن.",switching:"تغییر به {n}…",
+    thDevice:"دستگاه",thStatus:"وضعیت",thRate:"نرخ (دانلود / آپلود)",thTotal:"مجموع",thActions:"عملیات",
+    emptyScan:"برای یافتن دستگاه‌ها روی <b>اسکن شبکه</b> بزنید.",emptyNone:"دستگاهی یافت نشد.",
+    live:"زنده",polling:"نظرسنجی",demo:"حالت نمایشی",notAdmin:"بدون دسترسی مدیر — قطع/پایش ممکن است کار نکند",
+    iface:"رابط",host:"میزبان",gateway:"دروازه",subnet:"زیرشبکه",new:"جدید",
+    pGateway:"دروازه",pSelf:"این میزبان",pCut:"قطع",pScheduled:"زمان‌بندی‌شده",pOnline:"آنلاین",pThrottled:"محدود",
+    log:"گزارش فعالیت",logEmpty:"هنوز فعالیتی نیست.",
+    footWarn:"⚠️ فقط روی شبکه‌ای که مالک یا مدیر آن هستید استفاده کنید. «قطع»، محدودسازی و زمان‌بندی از ARP spoofing استفاده می‌کنند. در <b>حالت نمایشی</b> همه دستگاه‌ها و ترافیک شبیه‌سازی‌شده‌اند — هیچ بسته‌ای ارسال نمی‌شود.",
+    footOpen:"متن‌باز · ساخته‌شده توسط",
+    tipCut:"قطع اینترنت",tipRestore:"بازگرداندن اینترنت",tipMon:"پایش ترافیک",tipStopMon:"توقف پایش",
+    tipManage:"مدیریت / جزئیات",tipDetails:"جزئیات",
+    tCut:"{ip} قطع شد",tRestore:"{ip} بازگردانده شد",tMon:"پایش {ip}",tStop:"{ip} متوقف شد",tRenamed:"نام تغییر کرد",
+    tSwitched:"به {n} تغییر یافت",tSchedAdded:"زمان‌بندی افزوده شد",tThrOn:"محدودسازی {p}٪",tThrOff:"محدودسازی خاموش",
+    identity:"هویت",mIp:"IP",mMac:"MAC",mVendor:"سازنده",mType:"نوع",firstSeen:"اولین مشاهده",lastSeen:"آخرین مشاهده",
+    friendlyName:"نام دلخواه",saveName:"ذخیره نام",traffic:"ترافیک",downTotal:"کل دانلود",upTotal:"کل آپلود",
+    downRate:"نرخ دانلود",upRate:"نرخ آپلود",packets:"بسته‌ها",dnsLookups:"جستجوهای DNS",ports:"پورت‌ها",
+    throttleTitle:"محدودیت پهنای باند",apply:"اعمال",
+    throttleHint:"حدود این نسبت از ترافیک دستگاه را حذف می‌کند (تقریبی).",
+    schedTitle:"قطع زمان‌بندی‌شده",schedTo:"تا",add:"افزودن",enabled:"فعال",paused:"متوقف",
+    pause:"مکث",resume:"ادامه",remove:"حذف",noSchedules:"زمان‌بندی‌ای نیست."},
+  tr:{subtitle:"LAN panosu",scan:"Ağı tara",autoscan:"Otomatik tara",monAll:"Tümünü izle",monStopAll:"Tümünü durdur",
+    exportCsv:"CSV dışa aktar",exportJson:"JSON dışa aktar",ready:"Hazır.",scanning:"Alt ağ taranıyor…",
+    foundN:"{n} cihaz bulundu.",scanErr:"Tarama hatası.",switching:"{n} arayüzüne geçiliyor…",
+    thDevice:"Cihaz",thStatus:"Durum",thRate:"Hız (indirme / yükleme)",thTotal:"Toplam",thActions:"İşlemler",
+    emptyScan:"Cihazları bulmak için <b>Ağı tara</b>'ya tıklayın.",emptyNone:"Cihaz bulunamadı.",
+    live:"canlı",polling:"yoklama",demo:"DEMO MODU",notAdmin:"yönetici değil — kesme/izleme çalışmayabilir",
+    iface:"arayüz",host:"ana makine",gateway:"ağ geçidi",subnet:"alt ağ",new:"YENİ",
+    pGateway:"ağ geçidi",pSelf:"bu makine",pCut:"kesik",pScheduled:"zamanlanmış",pOnline:"çevrimiçi",pThrottled:"kısıtlı",
+    log:"Etkinlik günlüğü",logEmpty:"Henüz etkinlik yok.",
+    footWarn:"⚠️ Yalnızca sahibi veya yöneticisi olduğunuz bir ağda kullanın. “Kesme”, kısıtlama ve zamanlamalar ARP spoofing kullanır. <b>Demo modunda</b> tüm cihazlar ve trafik simüledir — paket gönderilmez.",
+    footOpen:"Açık kaynak · geliştiren",
+    tipCut:"İnterneti kes",tipRestore:"İnterneti geri ver",tipMon:"Trafiği izle",tipStopMon:"İzlemeyi durdur",
+    tipManage:"Yönet / ayrıntılar",tipDetails:"Ayrıntılar",
+    tCut:"{ip} kesildi",tRestore:"{ip} geri verildi",tMon:"{ip} izleniyor",tStop:"{ip} durduruldu",tRenamed:"Yeniden adlandırıldı",
+    tSwitched:"{n} arayüzüne geçildi",tSchedAdded:"Zamanlama eklendi",tThrOn:"%{p} kısıtlanıyor",tThrOff:"Kısıtlama kapalı",
+    identity:"Kimlik",mIp:"IP",mMac:"MAC",mVendor:"Üretici",mType:"Tür",firstSeen:"İlk görülme",lastSeen:"Son görülme",
+    friendlyName:"Takma ad",saveName:"Adı kaydet",traffic:"Trafik",downTotal:"Toplam indirme",upTotal:"Toplam yükleme",
+    downRate:"İndirme hızı",upRate:"Yükleme hızı",packets:"Paketler",dnsLookups:"DNS sorguları",ports:"Portlar",
+    throttleTitle:"Bant genişliği sınırı",apply:"Uygula",
+    throttleHint:"Cihaz trafiğinin ~bu kadarını düşürür (yaklaşık).",
+    schedTitle:"Zamanlanmış kesme",schedTo:"-",add:"Ekle",enabled:"etkin",paused:"duraklatıldı",
+    pause:"Duraklat",resume:"Sürdür",remove:"Kaldır",noSchedules:"Zamanlama yok."},
+};
+let LANG = localStorage.getItem("netcut_lang") || "en";
+const RTL = ["ar","fa"];
+function t(k, vars){let s=(I18N[LANG]&&I18N[LANG][k]!=null)?I18N[LANG][k]:(I18N.en[k]!=null?I18N.en[k]:k);
+  if(vars)for(const key in vars)s=s.replaceAll("{"+key+"}",vars[key]);return s;}
+function applyI18n(){
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=RTL.includes(LANG)?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.innerHTML=t(el.getAttribute("data-i18n"));});
+  const sel=$("#langSel");if(sel)sel.value=LANG;
+}
+function setLang(l){LANG=l;localStorage.setItem("netcut_lang",l);applyI18n();
+  renderChips(lastState.network||{});if(lastState.devices)renderRows(lastState.devices);
+  renderLog(lastState.audit);if(openIp)drawModal();
+  $("#monAllBtn").textContent=t(monitorAll?"monStopAll":"monAll");}
+
 function toast(m, err){const t=$("#toast");t.textContent=m;t.className="toast show"+(err?" err":"");
   clearTimeout(t._h);t._h=setTimeout(()=>t.className="toast",2600);}
 async function api(path, body){
@@ -174,28 +297,27 @@ function fmtTime(ts){return ts?new Date(ts*1000).toLocaleString():"—";}
 function renderChips(net){
   const c=$("#chips");c.innerHTML="";
   const add=(h,cls="chip")=>{const s=document.createElement("span");s.className=cls;s.innerHTML=h;c.appendChild(s);};
-  add(liveOn?"● live":"○ polling", "chip live"+(liveOn?"":" off"));
-  if(net.demo) add("DEMO MODE","chip demo");
+  add((liveOn?"● ":"○ ")+t(liveOn?"live":"polling"), "chip live"+(liveOn?"":" off"));
+  if(net.demo) add(t("demo"),"chip demo");
   if(net.error) add("⚠ "+net.error,"chip err");
-  if(!net.demo && net.is_admin===false)
-    add("⚠ not admin — cut/monitor may not send","chip err");
+  if(!net.demo && net.is_admin===false) add("⚠ "+t("notAdmin"),"chip err");
   const ifaceLabel = net.iface_friendly || net.iface;
-  if(ifaceLabel) add(`iface <b>${ifaceLabel}</b>`,"chip");
-  if(net.my_ip) add(`host <b>${net.my_ip}</b>`);
-  if(net.gateway_ip) add(`gateway <b>${net.gateway_ip}</b>`);
-  if(net.cidr) add(`subnet <b>${net.cidr}</b>`);
+  if(ifaceLabel) add(`${t("iface")} <b>${ifaceLabel}</b>`,"chip");
+  if(net.my_ip) add(`${t("host")} <b>${net.my_ip}</b>`);
+  if(net.gateway_ip) add(`${t("gateway")} <b>${net.gateway_ip}</b>`);
+  if(net.cidr) add(`${t("subnet")} <b>${net.cidr}</b>`);
 }
 function statusPill(d){
-  if(d.is_gateway) return `<span class="pill gw"><i class="dot"></i>gateway</span>`;
-  if(d.is_self) return `<span class="pill self"><i class="dot"></i>this host</span>`;
-  if(d.cut) return `<span class="pill cut"><i class="dot"></i>${d.cut_scheduled&&!d.cut_manual?"scheduled":"cut"}</span>`;
-  if(d.throttle) return `<span class="pill thr"><i class="dot"></i>throttled ${d.throttle}%</span>`;
-  return `<span class="pill online"><i class="dot"></i>online</span>`;
+  if(d.is_gateway) return `<span class="pill gw"><i class="dot"></i>${t("pGateway")}</span>`;
+  if(d.is_self) return `<span class="pill self"><i class="dot"></i>${t("pSelf")}</span>`;
+  if(d.cut) return `<span class="pill cut"><i class="dot"></i>${t(d.cut_scheduled&&!d.cut_manual?"pScheduled":"pCut")}</span>`;
+  if(d.throttle) return `<span class="pill thr"><i class="dot"></i>${t("pThrottled")} ${d.throttle}%</span>`;
+  return `<span class="pill online"><i class="dot"></i>${t("pOnline")}</span>`;
 }
 function renderRows(devices){
   maxTraffic = Math.max(1, ...devices.map(d=>(d.down_rate||0)+(d.up_rate||0)));
   const tb=$("#rows");tb.innerHTML="";
-  if(!devices.length){tb.innerHTML=`<tr><td colspan="5" class="muted" style="padding:28px;text-align:center">No devices found.</td></tr>`;return;}
+  if(!devices.length){tb.innerHTML=`<tr><td colspan="5" class="muted" style="padding:28px;text-align:center">${t("emptyNone")}</td></tr>`;return;}
   for(const d of devices){
     const special=d.is_gateway||d.is_self;
     const pct=Math.round(((d.down_rate||0)+(d.up_rate||0))/maxTraffic*100);
@@ -205,7 +327,7 @@ function renderRows(devices){
       <td><div class="dev">
         <div class="ico">${d.icon||"❔"}</div>
         <div>
-          <div><span class="name">${label}</span>${d.is_new?'<span class="badge">NEW</span>':""}</div>
+          <div><span class="name">${label}</span>${d.is_new?`<span class="badge">${t("new")}</span>`:""}</div>
           <div class="ip">${d.ip}</div>
           <div class="mac">${d.mac||"—"}${d.vendor?" · "+d.vendor:""}</div>
         </div></div></td>
@@ -214,16 +336,16 @@ function renderRows(devices){
           &nbsp;<span class="u">▲ ${fmtBytes(d.up_rate)}/s</span></div>
           <div class="tbar"><i style="width:${pct}%"></i></div></td>
       <td class="tot">▼ ${d.down_h}<br>▲ ${d.up_h}</td>
-      <td><div class="acts">${special?`<button class="sm ghost ibtn" title="Details" onclick="openModal('${d.ip}')">ℹ️</button>`:`
-          <button class="sm cut ibtn ${d.cut?"active":""}" title="${d.cut_manual?"Restore internet":"Cut internet"}" onclick="setCut('${d.ip}',${!d.cut_manual})">${d.cut_manual?"▶️":"✂️"}</button>
-          <button class="sm mon ibtn ${d.monitoring?"active":""}" title="${d.monitoring?"Stop monitoring":"Monitor traffic"}" onclick="setMonitor('${d.ip}',${!d.monitoring})">${d.monitoring?"⏹️":"📈"}</button>
-          <button class="sm ghost ibtn" title="Manage / details" onclick="openModal('${d.ip}')">⚙️</button>`}</div></td>`;
+      <td><div class="acts">${special?`<button class="sm ghost ibtn" title="${t("tipDetails")}" onclick="openModal('${d.ip}')">ℹ️</button>`:`
+          <button class="sm cut ibtn ${d.cut?"active":""}" title="${d.cut_manual?t("tipRestore"):t("tipCut")}" onclick="setCut('${d.ip}',${!d.cut_manual})">${d.cut_manual?"▶️":"✂️"}</button>
+          <button class="sm mon ibtn ${d.monitoring?"active":""}" title="${d.monitoring?t("tipStopMon"):t("tipMon")}" onclick="setMonitor('${d.ip}',${!d.monitoring})">${d.monitoring?"⏹️":"📈"}</button>
+          <button class="sm ghost ibtn" title="${t("tipManage")}" onclick="openModal('${d.ip}')">⚙️</button>`}</div></td>`;
     tb.appendChild(tr);
   }
 }
 function renderLog(audit){
   const b=$("#logbody");
-  if(!audit||!audit.length){b.innerHTML='<div class="logrow">No activity yet.</div>';return;}
+  if(!audit||!audit.length){b.innerHTML=`<div class="logrow">${t("logEmpty")}</div>`;return;}
   b.innerHTML=audit.map(a=>`<div class="logrow">${a.ts} · <b>${a.action}</b>${a.ip?" "+a.ip:""}${a.name?' → "'+a.name+'"':""}${a.percent!==undefined?" "+a.percent+"%":""}${a.start?" "+a.start+"-"+a.end:""}</div>`).join("");
 }
 
@@ -232,14 +354,14 @@ const ICONS={router:"🌐",network:"🛰️",computer:"💻",apple:"",phone:"�
 function decorate(devices){for(const d of devices)d.icon=ICONS[d.type]||"❔";return devices;}
 
 async function setCut(ip,en){const r=await api("/api/cut",{ip,enabled:en});
-  if(r.error)toast(r.error,true);else toast(en?`Cut ${ip}`:`Restored ${ip}`);refresh();}
+  if(r.error)toast(r.error,true);else toast(t(en?"tCut":"tRestore",{ip}));refresh();}
 async function setMonitor(ip,en){const r=await api("/api/monitor",{ips:[ip],enabled:en});
-  if(r.error)toast(r.error,true);else toast(en?`Monitoring ${ip}`:`Stopped ${ip}`);refresh();}
+  if(r.error)toast(r.error,true);else toast(t(en?"tMon":"tStop",{ip}));refresh();}
 async function toggleMonitorAll(){
   const ips=lastState.devices.filter(d=>!d.is_gateway&&!d.is_self).map(d=>d.ip);
   monitorAll=!monitorAll;const r=await api("/api/monitor",{ips,enabled:monitorAll});
   $("#monAllBtn").classList.toggle("active",monitorAll);
-  $("#monAllBtn").textContent=monitorAll?"Stop all":"Monitor all";
+  $("#monAllBtn").textContent=t(monitorAll?"monStopAll":"monAll");
   if(r.error)toast(r.error,true);refresh();}
 
 async function loadInterfaces(){
@@ -267,10 +389,10 @@ async function loadInterfaces(){
 }
 async function switchIface(){
   const name=$("#ifaceSel").value;
-  $("#status").innerHTML=`<span class="spin"></span>Switching to ${name}...`;
+  $("#status").innerHTML=`<span class="spin"></span>${t("switching",{n:name})}`;
   const r=await api("/api/switch-iface",{iface:name});
-  if(r.error){toast(r.error,true);$("#status").textContent="Switch failed.";await loadInterfaces();return;}
-  toast(`Switched to ${name}`);
+  if(r.error){toast(r.error,true);$("#status").textContent=r.error;await loadInterfaces();return;}
+  toast(t("tSwitched",{n:name}));
   await refresh();
   doScan();
 }
@@ -279,11 +401,11 @@ let scanning=false, autoScan=true, autoScanTimer=null;
 const AUTO_SCAN_MS=60000;
 async function doScan(){if(scanning)return;scanning=true;
   const b=$("#scanBtn");b.disabled=true;
-  $("#status").innerHTML=`<span class="spin"></span>Scanning subnet...`;
+  $("#status").innerHTML=`<span class="spin"></span>${t("scanning")}`;
   try{
     const res=await api("/api/scan");
-    if(res.error){toast(res.error,true);$("#status").textContent="Scan error.";}
-    else $("#status").textContent=`${res.devices.length} device(s) found.`;
+    if(res.error){toast(res.error,true);$("#status").textContent=t("scanErr");}
+    else $("#status").textContent=t("foundN",{n:res.devices.length});
   }finally{b.disabled=false;scanning=false;}
   refresh();}
 function scheduleAutoScan(){clearInterval(autoScanTimer);
@@ -305,67 +427,67 @@ function drawModal(){
     <h3><span class="ico">${d.icon||"❔"}</span> ${d.name||d.ip}
       <button class="close" onclick="closeModal()">×</button></h3>
     <div class="body">
-      <div class="msec"><h4>Identity</h4>
+      <div class="msec"><h4>${t("identity")}</h4>
         <div class="kv">
-          <div class="k">IP</div><div class="v">${d.ip}</div>
-          <div class="k">MAC</div><div class="v">${d.mac||"—"}</div>
-          <div class="k">Vendor</div><div class="v">${d.vendor||"—"}</div>
-          <div class="k">Type</div><div class="v">${d.type}</div>
-          <div class="k">First seen</div><div class="v">${fmtTime(d.first_seen)}</div>
-          <div class="k">Last seen</div><div class="v">${fmtTime(d.last_seen)}</div>
+          <div class="k">${t("mIp")}</div><div class="v">${d.ip}</div>
+          <div class="k">${t("mMac")}</div><div class="v">${d.mac||"—"}</div>
+          <div class="k">${t("mVendor")}</div><div class="v">${d.vendor||"—"}</div>
+          <div class="k">${t("mType")}</div><div class="v">${d.type}</div>
+          <div class="k">${t("firstSeen")}</div><div class="v">${fmtTime(d.first_seen)}</div>
+          <div class="k">${t("lastSeen")}</div><div class="v">${fmtTime(d.last_seen)}</div>
         </div>
         ${special?"":`<div class="row" style="margin-top:12px">
-          <input id="nameIn" placeholder="Friendly name" value="${(d.name||"").replace(/"/g,"&quot;")}" style="flex:1">
-          <button class="primary sm" onclick="saveName()">Save name</button></div>`}
+          <input id="nameIn" placeholder="${t("friendlyName")}" value="${(d.name||"").replace(/"/g,"&quot;")}" style="flex:1">
+          <button class="primary sm" onclick="saveName()">${t("saveName")}</button></div>`}
       </div>
 
-      <div class="msec"><h4>Traffic</h4>
+      <div class="msec"><h4>${t("traffic")}</h4>
         <div class="kv">
-          <div class="k">Down total</div><div class="v">${d.down_h}</div>
-          <div class="k">Up total</div><div class="v">${d.up_h}</div>
-          <div class="k">Down rate</div><div class="v">${fmtBytes(d.down_rate)}/s</div>
-          <div class="k">Up rate</div><div class="v">${fmtBytes(d.up_rate)}/s</div>
-          <div class="k">Packets</div><div class="v">${d.packets}</div>
+          <div class="k">${t("downTotal")}</div><div class="v">${d.down_h}</div>
+          <div class="k">${t("upTotal")}</div><div class="v">${d.up_h}</div>
+          <div class="k">${t("downRate")}</div><div class="v">${fmtBytes(d.down_rate)}/s</div>
+          <div class="k">${t("upRate")}</div><div class="v">${fmtBytes(d.up_rate)}/s</div>
+          <div class="k">${t("packets")}</div><div class="v">${d.packets}</div>
         </div>
-        <div style="margin-top:10px"><div class="k muted" style="font-size:11px;margin-bottom:5px">DNS LOOKUPS</div>
+        <div style="margin-top:10px"><div class="k muted" style="font-size:11px;margin-bottom:5px">${t("dnsLookups")}</div>
           <div class="tags">${(d.domains||[]).map(x=>`<span class="tag">${x}</span>`).join("")||'<span class="muted">—</span>'}</div></div>
-        <div style="margin-top:10px"><div class="k muted" style="font-size:11px;margin-bottom:5px">PORTS</div>
+        <div style="margin-top:10px"><div class="k muted" style="font-size:11px;margin-bottom:5px">${t("ports")}</div>
           <div class="tags">${ports.map(x=>`<span class="tag">${x}</span>`).join("")||'<span class="muted">—</span>'}</div></div>
       </div>
 
       ${special?"":`
-      <div class="msec"><h4>Bandwidth limit (throttle)</h4>
+      <div class="msec"><h4>${t("throttleTitle")}</h4>
         <div class="row">
           <input type="range" id="thr" min="0" max="100" step="10" value="${d.throttle||0}"
             oninput="document.getElementById('thrv').textContent=this.value+'%'" style="flex:1">
           <span id="thrv" class="v" style="width:46px;text-align:right">${d.throttle||0}%</span>
-          <button class="primary sm" onclick="saveThrottle()">Apply</button>
+          <button class="primary sm" onclick="saveThrottle()">${t("apply")}</button>
         </div>
-        <div class="muted" style="font-size:12px;margin-top:6px">Drops ~this share of the device's traffic (approximate, duty-cycled).</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${t("throttleHint")}</div>
       </div>
 
-      <div class="msec"><h4>Scheduled cut</h4>
+      <div class="msec"><h4>${t("schedTitle")}</h4>
         <div class="row">
           <input type="time" id="schStart" value="23:00">
-          <span class="muted">to</span>
+          <span class="muted">${t("schedTo")}</span>
           <input type="time" id="schEnd" value="07:00">
-          <button class="primary sm" onclick="addSchedule()">Add</button>
+          <button class="primary sm" onclick="addSchedule()">${t("add")}</button>
         </div>
         ${scheds.map(s=>`<div class="scheditem">
             <span>${s.start} – ${s.end}</span>
-            <span class="muted">${s.enabled?"enabled":"paused"}</span>
-            <button class="sm ghost" style="margin-left:auto" onclick="toggleSchedule(${s.id},${!s.enabled})">${s.enabled?"Pause":"Resume"}</button>
-            <button class="sm ghost" onclick="removeSchedule(${s.id})">Remove</button>
-          </div>`).join("")||'<div class="muted" style="font-size:12px;margin-top:8px">No schedules.</div>'}
+            <span class="muted">${t(s.enabled?"enabled":"paused")}</span>
+            <button class="sm ghost" style="margin-inline-start:auto" onclick="toggleSchedule(${s.id},${!s.enabled})">${t(s.enabled?"pause":"resume")}</button>
+            <button class="sm ghost" onclick="removeSchedule(${s.id})">${t("remove")}</button>
+          </div>`).join("")||`<div class="muted" style="font-size:12px;margin-top:8px">${t("noSchedules")}</div>`}
       </div>`}
     </div>`;
 }
 async function saveName(){const n=$("#nameIn").value;const r=await api("/api/rename",{ip:openIp,name:n});
-  if(r.error)toast(r.error,true);else toast("Renamed");await refresh();drawModal();}
+  if(r.error)toast(r.error,true);else toast(t("tRenamed"));await refresh();drawModal();}
 async function saveThrottle(){const p=+$("#thr").value;const r=await api("/api/throttle",{ip:openIp,percent:p});
-  if(r.error)toast(r.error,true);else toast(p?`Throttling ${p}%`:"Throttle off");await refresh();drawModal();}
+  if(r.error)toast(r.error,true);else toast(p?t("tThrOn",{p}):t("tThrOff"));await refresh();drawModal();}
 async function addSchedule(){const r=await api("/api/schedule",{action:"add",ip:openIp,start:$("#schStart").value,end:$("#schEnd").value});
-  if(r.error)toast(r.error,true);else toast("Schedule added");await refresh();drawModal();}
+  if(r.error)toast(r.error,true);else toast(t("tSchedAdded"));await refresh();drawModal();}
 async function toggleSchedule(id,en){await api("/api/schedule",{action:"update",id,enabled:en});await refresh();drawModal();}
 async function removeSchedule(id){await api("/api/schedule",{action:"remove",id});await refresh();drawModal();}
 
@@ -390,7 +512,8 @@ function startLive(){
     es.onerror=()=>{liveOn=false;es.close();setInterval(refresh,2000);refresh();};
   }catch(e){liveOn=false;setInterval(refresh,2000);}
 }
-/* boot: load interfaces, show state, go live, then auto-scan on load + on a timer */
+/* boot: apply language, load interfaces, show state, go live, then auto-scan */
+applyI18n();
 loadInterfaces();refresh();startLive();
 if(!new URLSearchParams(location.search).has("noscan")){
   setTimeout(doScan,400);        // auto-scan once on load
