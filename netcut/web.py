@@ -22,6 +22,31 @@ from .monitor import human_bytes
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 
+def _friendly_iface(my_ip: Optional[str]) -> str:
+    """Map an IP to its human-readable adapter name (e.g. 'Wi-Fi'), not the
+    raw Npcap device path like ``\\Device\\NPF_{GUID}``."""
+    if not my_ip:
+        return ""
+    try:
+        import socket
+        import psutil
+        for name, addrs in psutil.net_if_addrs().items():
+            for a in addrs:
+                if a.family == socket.AF_INET and a.address == my_ip:
+                    return name
+    except Exception:
+        pass
+    return ""
+
+
+def _is_admin() -> bool:
+    try:
+        from .core import is_elevated
+        return is_elevated()
+    except Exception:
+        return False
+
+
 # --------------------------------------------------------------------------- #
 # Engine
 # --------------------------------------------------------------------------- #
@@ -244,12 +269,16 @@ class Engine:
             n = self._net
             if n is None:
                 return {"error": self.error or "network not resolved"}
-            return {
-                "iface": str(n.iface), "my_ip": n.my_ip, "my_mac": n.my_mac,
+            info = {
+                "iface": str(n.iface),
+                "iface_friendly": self.demo and "Wi-Fi (demo)" or _friendly_iface(n.my_ip),
+                "my_ip": n.my_ip, "my_mac": n.my_mac,
                 "gateway_ip": n.gateway_ip, "cidr": n.cidr,
                 "demo": self.demo, "error": self.error,
                 "can_switch": not self.demo,
+                "is_admin": True if self.demo else _is_admin(),
             }
+            return info
 
     def interfaces(self) -> dict[str, Any]:
         from .discover import list_interfaces
