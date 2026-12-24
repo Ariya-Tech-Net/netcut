@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>netcut · LAN dashboard</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3240;
+    --text:#e6edf3; --dim:#8b96a5; --accent:#f5a623; --accent2:#3fb6e0;
+    --danger:#f05d5d; --ok:#52c77e; --warn:#e0a63f; --radius:10px;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(63,182,224,.08),transparent),
+      var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+  header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 26px;
+      border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--panel),transparent)}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand b{font-size:20px;letter-spacing:.5px}.brand b span{color:var(--accent)}
+  .brand small{color:var(--dim);font-family:var(--mono);font-size:11px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+      padding:5px 12px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .chip b{color:var(--text);font-weight:600}
+  .chip.demo{color:#0d1117;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .chip.err{color:#fff;background:var(--danger);border-color:var(--danger)}
+  .chip.live{color:var(--ok)} .chip.live.off{color:var(--dim)}
+  main{padding:20px 26px;max-width:1180px;margin:0 auto}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  button{font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;
+      border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 14px;transition:.15s}
+  button:hover{border-color:var(--accent2)} button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);color:#0d1117;border-color:var(--accent)}
+  button.ghost{background:transparent} button.sm{padding:5px 10px;font-size:12px}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);
+      border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .muted{color:var(--dim)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+      border-radius:var(--radius);overflow:hidden}
+  th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);
+      font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line)}
+  td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none} tr.special{background:var(--panel2)}
+  .dev{display:flex;gap:11px;align-items:center}
+  .ico{font-size:20px;width:26px;text-align:center;filter:saturate(.9)}
+  .ip{font-family:var(--mono);font-weight:600} .name{font-weight:600}
+  .mac{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .vendor{font-size:12px;color:var(--dim)}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;
+      background:var(--accent);color:#0d1117;margin-left:6px;letter-spacing:.4px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+  .pill.online{color:var(--ok);background:rgba(82,199,126,.12)}
+  .pill.cut{color:var(--danger);background:rgba(240,93,93,.14)}
+  .pill.thr{color:var(--warn);background:rgba(224,166,63,.14)}
+  .pill.gw{color:var(--accent2);background:rgba(63,182,224,.12)}
+  .pill.self{color:var(--accent);background:rgba(245,166,35,.12)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .rate{font-family:var(--mono);font-size:12px;white-space:nowrap}
+  .rate .d{color:var(--accent2)} .rate .u{color:var(--dim)}
+  .tbar{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden;width:130px}
+  .tbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .6s}
+  .tot{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
+  .acts{display:flex;gap:6px;justify-content:flex-end}
+  button.cut.active{background:var(--danger);border-color:var(--danger);color:#fff}
+  button.mon.active{background:var(--accent2);border-color:var(--accent2);color:#0d1117}
+  footer{padding:16px 26px;color:var(--dim);font-size:12px;max-width:1180px;margin:0 auto}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);
+      border:1px solid var(--line);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1}.toast.err{border-color:var(--danger);color:#ffb3b3}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(2,6,12,.6);display:none;align-items:center;
+      justify-content:center;z-index:40}
+  .overlay.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(560px,92vw);
+      max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .modal h3{margin:0;padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .modal .body{padding:18px 20px;display:flex;flex-direction:column;gap:18px}
+  .msec{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .msec h4{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input,select{font-family:var(--sans);font-size:13px;background:var(--bg);border:1px solid var(--line);
+      color:var(--text);border-radius:8px;padding:8px 10px}
+  input[type=range]{padding:0;accent-color:var(--accent)}
+  input[type=time]{font-family:var(--mono)}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px}
+  .kv .k{color:var(--dim)} .kv .v{font-family:var(--mono)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px solid var(--line);
+      border-radius:6px;padding:2px 7px;color:var(--dim)}
+  .scheditem{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;
+      padding:6px 0;border-top:1px solid var(--line)}
+  .close{margin-left:auto;cursor:pointer;color:var(--dim);font-size:20px;background:none;border:none}
+  details.log{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  details.log summary{padding:12px 16px;cursor:pointer;font-weight:600;color:var(--dim)}
+  .logrow{font-family:var(--mono);font-size:12px;padding:5px 16px;border-top:1px solid var(--line);color:var(--dim)}
+  .logrow b{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>net<span>cut</span></b><small>LAN dashboard</small></div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <div class="bar">
+    <select id="ifaceSel" title="Network interface" onchange="switchIface()"></select>
+    <button class="primary" id="scanBtn" onclick="doScan()">Scan network</button>
+    <button class="ghost sm" id="monAllBtn" onclick="toggleMonitorAll()">Monitor all</button>
+    <button class="ghost sm" onclick="location.href='/api/export?format=csv'">Export CSV</button>
+    <button class="ghost sm" onclick="location.href='/api/export?format=json'">Export JSON</button>
+    <span class="muted" id="status">Ready.</span>
+    <span class="muted" style="margin-left:auto" id="updated"></span>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>Device</th><th>Status</th><th>Rate (down / up)</th><th>Total</th>
+      <th style="text-align:right">Actions</th>
+    </tr></thead>
+    <tbody id="rows">
+      <tr><td colspan="5" class="muted" style="padding:28px;text-align:center">
+        Click <b>Scan network</b> to discover devices.</td></tr>
+    </tbody>
+  </table>
+
+  <details class="log">
+    <summary>Activity log</summary>
+    <div id="logbody"></div>
+  </details>
+</main>
+
+<footer>
+  ⚠️ Use only on a network you own or administer. “Cut”, throttle and schedules use
+  ARP spoofing. In <b>demo mode</b> all devices and traffic are simulated — no packets are sent.
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+    Open source · built by
+    <a href="http://ariya-tech.net/" target="_blank" rel="noopener"
+       style="color:var(--accent2);text-decoration:none;font-weight:600">Ariya-Tech</a>
+    · <span style="font-family:var(--mono)">ariya-tech.net</span>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let lastState = {devices:[], schedules:[], throttle:{}, audit:[]};
+let monitorAll = false, maxTraffic = 1, openIp = null, liveOn = false;
+const $ = s => document.querySelector(s);
+
+function toast(m, err){const t=$("#toast");t.textContent=m;t.className="toast show"+(err?" err":"");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.className="toast",2600);}
+async function api(path, body){
+  const opt = body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{};
+  const r = await fetch(path, opt); return r.json();
+}
+function fmtBytes(n){const u=["B","KB","MB","GB","TB"];let f=n||0,i=0;
+  while(f>=1024&&i<u.length-1){f/=1024;i++;} return (i?f.toFixed(1):Math.round(f))+" "+u[i];}
+function fmtTime(ts){return ts?new Date(ts*1000).toLocaleString():"—";}
+
+function renderChips(net){
+  const c=$("#chips");c.innerHTML="";
+  const add=(h,cls="chip")=>{const s=document.createElement("span");s.className=cls;s.innerHTML=h;c.appendChild(s);};
+  add(liveOn?"● live":"○ polling", "chip live"+(liveOn?"":" off"));
+  if(net.demo) add("DEMO MODE","chip demo");
+  if(net.error) add("⚠ "+net.error,"chip err");
+  if(net.iface) add(`iface <b>${net.iface}</b>`);
+  if(net.my_ip) add(`host <b>${net.my_ip}</b>`);
+  if(net.gateway_ip) add(`gateway <b>${net.gateway_ip}</b>`);
+  if(net.cidr) add(`subnet <b>${net.cidr}</b>`);
+}
+function statusPill(d){
+  if(d.is_gateway) return `<span class="pill gw"><i class="dot"></i>gateway</span>`;
+  if(d.is_self) return `<span class="pill self"><i class="dot"></i>this host</span>`;
+  if(d.cut) return `<span class="pill cut"><i class="dot"></i>${d.cut_scheduled&&!d.cut_manual?"scheduled":"cut"}</span>`;
+  if(d.throttle) return `<span class="pill thr"><i class="dot"></i>throttled ${d.throttle}%</span>`;
+  return `<span class="pill online"><i class="dot"></i>online</span>`;
+}
+function renderRows(devices){
+  maxTraffic = Math.max(1, ...devices.map(d=>(d.down_rate||0)+(d.up_rate||0)));
+  const tb=$("#rows");tb.innerHTML="";
+  if(!devices.length){tb.innerHTML=`<tr><td colspan="5" class="muted" style="padding:28px;text-align:center">No devices found.</td></tr>`;return;}
+  for(const d of devices){
+    const special=d.is_gateway||d.is_self;
+    const pct=Math.round(((d.down_rate||0)+(d.up_rate||0))/maxTraffic*100);
+    const label=d.name||d.ip;
+    const tr=document.createElement("tr");if(special)tr.className="special";
+    tr.innerHTML=`
+      <td><div class="dev">
+        <div class="ico">${d.icon||"❔"}</div>
+        <div>
+          <div><span class="name">${label}</span>${d.is_new?'<span class="badge">NEW</span>':""}</div>
+          <div class="ip">${d.ip}</div>
+          <div class="mac">${d.mac||"—"}${d.vendor?" · "+d.vendor:""}</div>
+        </div></div></td>
+      <td>${statusPill(d)}</td>
+      <td><div class="rate"><span class="d">▼ ${fmtBytes(d.down_rate)}/s</span>
+          &nbsp;<span class="u">▲ ${fmtBytes(d.up_rate)}/s</span></div>
+          <div class="tbar"><i style="width:${pct}%"></i></div></td>
+      <td class="tot">▼ ${d.down_h}<br>▲ ${d.up_h}</td>
+      <td><div class="acts">${special?`<button class="sm ghost" onclick="openModal('${d.ip}')">Details</button>`:`
+          <button class="sm cut ${d.cut?"active":""}" onclick="setCut('${d.ip}',${!d.cut_manual})">${d.cut_manual?"Restore":"Cut"}</button>
+          <button class="sm mon ${d.monitoring?"active":""}" onclick="setMonitor('${d.ip}',${!d.monitoring})">${d.monitoring?"Stop":"Monitor"}</button>
+          <button class="sm ghost" onclick="openModal('${d.ip}')">⋯</button>`}</div></td>`;
+    tb.appendChild(tr);
+  }
+}
+function renderLog(audit){
+  const b=$("#logbody");
+  if(!audit||!audit.length){b.innerHTML='<div class="logrow">No activity yet.</div>';return;}
+  b.innerHTML=audit.map(a=>`<div class="logrow">${a.ts} · <b>${a.action}</b>${a.ip?" "+a.ip:""}${a.name?' → "'+a.name+'"':""}${a.percent!==undefined?" "+a.percent+"%":""}${a.start?" "+a.start+"-"+a.end:""}</div>`).join("");
+}
+
+/* ---- device icon mapping (client side, matches server type) ---- */
+const ICONS={router:"🌐",network:"🛰️",computer:"💻",apple:"",phone:"📱",iot:"🔌",tv:"📺",server:"🖥️",unknown:"❔"};
+function decorate(devices){for(const d of devices)d.icon=ICONS[d.type]||"❔";return devices;}
+
+async function setCut(ip,en){const r=await api("/api/cut",{ip,enabled:en});
+  if(r.error)toast(r.error,true);else toast(en?`Cut ${ip}`:`Restored ${ip}`);refresh();}
+async function setMonitor(ip,en){const r=await api("/api/monitor",{ips:[ip],enabled:en});
+  if(r.error)toast(r.error,true);else toast(en?`Monitoring ${ip}`:`Stopped ${ip}`);refresh();}
+async function toggleMonitorAll(){
+  const ips=lastState.devices.filter(d=>!d.is_gateway&&!d.is_self).map(d=>d.ip);
+  monitorAll=!monitorAll;const r=await api("/api/monitor",{ips,enabled:monitorAll});
+  $("#monAllBtn").classList.toggle("active",monitorAll);
+  $("#monAllBtn").textContent=monitorAll?"Stop all":"Monitor all";
+  if(r.error)toast(r.error,true);refresh();}
+
+async function loadInterfaces(){
+  const sel=$("#ifaceSel");
+  try{
+    const r=await api("/api/interfaces");
+    const demo=r.demo;
+    sel.innerHTML="";
+    if(demo){
+      const o=document.createElement("option");o.textContent="Wi-Fi (demo)";sel.appendChild(o);
+      sel.disabled=true;sel.title="Interface switching is disabled in demo mode";return;
+    }
+    sel.disabled=false;
+    for(const i of (r.interfaces||[])){
+      const o=document.createElement("option");
+      o.value=i.name;
+      o.textContent=`${i.name} — ${i.ip}`+(i.link_local?" (link-local)":"");
+      if(i.current)o.selected=true;
+      sel.appendChild(o);
+    }
+    if(!r.interfaces||!r.interfaces.length){
+      const o=document.createElement("option");o.textContent="(no interfaces)";sel.appendChild(o);
+    }
+  }catch(e){}
+}
+async function switchIface(){
+  const name=$("#ifaceSel").value;
+  $("#status").innerHTML=`<span class="spin"></span>Switching to ${name}...`;
+  const r=await api("/api/switch-iface",{iface:name});
+  if(r.error){toast(r.error,true);$("#status").textContent="Switch failed.";await loadInterfaces();return;}
+  toast(`Switched to ${name}`);
+  await refresh();
+  doScan();
+}
+
+async function doScan(){const b=$("#scanBtn");b.disabled=true;
+  $("#status").innerHTML=`<span class="spin"></span>Scanning subnet...`;
+  const res=await api("/api/scan");b.disabled=false;
+  if(res.error){toast(res.error,true);$("#status").textContent="Scan error.";}
+  else $("#status").textContent=`${res.devices.length} device(s) found.`;refresh();}
+
+/* ---------- manage modal ---------- */
+function openModal(ip){openIp=ip;$("#overlay").classList.add("show");drawModal();}
+function closeModal(){openIp=null;$("#overlay").classList.remove("show");}
+function drawModal(){
+  if(!openIp)return;
+  const d=lastState.devices.find(x=>x.ip===openIp);if(!d)return;
+  const special=d.is_gateway||d.is_self;
+  const scheds=(lastState.schedules||[]).filter(s=>s.ip===openIp);
+  const ports=Object.entries(d.ports||{}).sort((a,b)=>b[1]-a[1]).map(([p])=>p);
+  const m=$("#modal");
+  m.innerHTML=`
+    <h3><span class="ico">${d.icon||"❔"}</span> ${d.name||d.ip}
+      <button class="close" onclick="closeModal()">×</button></h3>
+    <div class="body">
+      <div class="msec"><h4>Identity</h4>
+        <div class="kv">
+          <div class="k">IP</div><div class="v">${d.ip}</div>
+          <div class="k">MAC</div><div class="v">${d.mac||"—"}</div>
+          <div class="k">Vendor</div><div class="v">${d.vendor||"—"}</div>
+          <div class="k">Type</div><div class="v">${d.type}</div>
+          <div class="k">First seen</div><div class="v">${fmtTime(d.first_seen)}</div>
+          <div class="k">Last seen</div><div class="v">${fmtTime(d.last_seen)}</div>
+        </div>
+        ${special?"":`<div class="row" style="margin-top:12px">
+          <input id="nameIn" placeholder="Friendly name" value="${(d.name||"").replace(/"/g,"&quot;")}" style="flex:1">
+          <button class="primary sm" onclick="saveName()">Save name</button></div>`}
+      </div>
+
+      <div class="msec"><h4>Traffic</h4>
+        <div class="kv">
+          <div class="k">Down total</div><div class="v">${d.down_h}</div>
+          <div class="k">Up total</div><div class="v">${d.up_h}</div>
+          <div class="k">Down rate</div><div class="v">${fmtBytes(d.down_rate)}/s</div>
+          <div class="k">Up rate</div><div class="v">${fmtBytes(d.up_rate)}/s</div>
+          <div class="k">Packets</div><div class="v">${d.packets}</div>
+        </div>
+        <div style="margin-top:10px"><div class="k muted" style="font-size:11px;margin-bottom:5px">DNS LOOKUPS</div>
+          <div class="tags">${(d.domains||[]).map(x=>`<span class="tag">${x}</span>`).join("")||'<span class="muted">—</span>'}</div></div>
+        <div style="margin-top:10px"><div class="k muted" style="font-size:11px;margin-bottom:5px">PORTS</div>
+          <div class="tags">${ports.map(x=>`<span class="tag">${x}</span>`).join("")||'<span class="muted">—</span>'}</div></div>
+      </div>
+
+      ${special?"":`
+      <div class="msec"><h4>Bandwidth limit (throttle)</h4>
+        <div class="row">
+          <input type="range" id="thr" min="0" max="100" step="10" value="${d.throttle||0}"
+            oninput="document.getElementById('thrv').textContent=this.value+'%'" style="flex:1">
+          <span id="thrv" class="v" style="width:46px;text-align:right">${d.throttle||0}%</span>
+          <button class="primary sm" onclick="saveThrottle()">Apply</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Drops ~this share of the device's traffic (approximate, duty-cycled).</div>
+      </div>
+
+      <div class="msec"><h4>Scheduled cut</h4>
+        <div class="row">
+          <input type="time" id="schStart" value="23:00">
+          <span class="muted">to</span>
+          <input type="time" id="schEnd" value="07:00">
+          <button class="primary sm" onclick="addSchedule()">Add</button>
+        </div>
+        ${scheds.map(s=>`<div class="scheditem">
+            <span>${s.start} – ${s.end}</span>
+            <span class="muted">${s.enabled?"enabled":"paused"}</span>
+            <button class="sm ghost" style="margin-left:auto" onclick="toggleSchedule(${s.id},${!s.enabled})">${s.enabled?"Pause":"Resume"}</button>
+            <button class="sm ghost" onclick="removeSchedule(${s.id})">Remove</button>
+          </div>`).join("")||'<div class="muted" style="font-size:12px;margin-top:8px">No schedules.</div>'}
+      </div>`}
+    </div>`;
+}
+async function saveName(){const n=$("#nameIn").value;const r=await api("/api/rename",{ip:openIp,name:n});
+  if(r.error)toast(r.error,true);else toast("Renamed");await refresh();drawModal();}
+async function saveThrottle(){const p=+$("#thr").value;const r=await api("/api/throttle",{ip:openIp,percent:p});
+  if(r.error)toast(r.error,true);else toast(p?`Throttling ${p}%`:"Throttle off");await refresh();drawModal();}
+async function addSchedule(){const r=await api("/api/schedule",{action:"add",ip:openIp,start:$("#schStart").value,end:$("#schEnd").value});
+  if(r.error)toast(r.error,true);else toast("Schedule added");await refresh();drawModal();}
+async function toggleSchedule(id,en){await api("/api/schedule",{action:"update",id,enabled:en});await refresh();drawModal();}
+async function removeSchedule(id){await api("/api/schedule",{action:"remove",id});await refresh();drawModal();}
+
+/* ---------- state wiring ---------- */
+function apply(st){
+  lastState=st;decorate(st.devices||[]);
+  renderChips(st.network||{});
+  if(st.devices) renderRows(st.devices);
+  renderLog(st.audit);
+  $("#updated").textContent="updated "+new Date().toLocaleTimeString();
+  if(openIp) drawModal();
+}
+async function refresh(){try{apply(await api("/api/state"));}catch(e){}}
+
+/* Live updates via SSE, fallback to polling. ?nolive=1 forces polling. */
+function startLive(){
+  const noLive=new URLSearchParams(location.search).has("nolive");
+  if(noLive){liveOn=false;setInterval(refresh,2000);return;}
+  try{
+    const es=new EventSource("/api/events");
+    es.onmessage=e=>{liveOn=true;apply(JSON.parse(e.data));};
+    es.onerror=()=>{liveOn=false;es.close();setInterval(refresh,2000);refresh();};
+  }catch(e){liveOn=false;setInterval(refresh,2000);}
+}
+loadInterfaces();refresh();startLive();
+</script>
+</body>
+</html>

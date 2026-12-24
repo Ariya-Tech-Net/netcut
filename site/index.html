@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>netcut — see and control every device on your LAN</title>
+<meta name="description" content="netcut is an open-source LAN device scanner and manager: discover devices, cut internet access, monitor per-device traffic, throttle and schedule — from one dashboard. By Ariya-Tech.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1117'/><text y='72' x='50' font-size='64' text-anchor='middle' fill='%23f5a623' font-family='monospace'>&gt;_</text></svg>">
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3240;
+    --text:#e6edf3; --dim:#8b96a5; --accent:#f5a623; --accent2:#3fb6e0;
+    --danger:#f05d5d; --ok:#52c77e;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --gh:#2a3240;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
+    background-image:
+      radial-gradient(900px 500px at 85% -10%,rgba(63,182,224,.10),transparent),
+      radial-gradient(700px 500px at 10% 10%,rgba(245,166,35,.06),transparent);}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .mono{font-family:var(--mono)}
+  .accent{color:var(--accent)} .accent2{color:var(--accent2)} .dim{color:var(--dim)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
+    background:rgba(13,17,23,.78);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:22px;height:62px}
+  .logo{font-family:var(--mono);font-weight:700;font-size:18px;letter-spacing:.5px}
+  .logo .p{color:var(--accent)}
+  .madeby{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .navlinks{display:flex;gap:20px;margin-left:auto;align-items:center}
+  .navlinks a{color:var(--dim);text-decoration:none;font-size:14px;font-weight:500}
+  .navlinks a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:600;
+    font-size:14px;text-decoration:none;border-radius:9px;padding:9px 16px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--accent2);transform:translateY(-1px)}
+  .btn.primary{background:var(--accent);color:#0d1117;border-color:var(--accent)}
+  .btn.primary:hover{box-shadow:0 8px 24px rgba(245,166,35,.25)}
+  .btn.gh{background:#111722}
+
+  /* status chip */
+  .status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+    color:var(--ok);background:rgba(82,199,126,.1);border:1px solid rgba(82,199,126,.25);
+    padding:5px 12px;border-radius:999px}
+  .status .d{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+  /* hero */
+  header{padding:66px 0 40px}
+  h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:20px 0 10px;letter-spacing:-1px}
+  h1 .u{display:block;color:var(--accent);font-family:var(--mono);font-size:16px;letter-spacing:4px;margin-top:14px}
+  .lede{font-size:18px;color:var(--dim);max-width:620px;margin:16px 0 26px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .trust{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:18px}
+
+  /* terminal mockup */
+  .term{margin-top:40px;background:#0b0f15;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.45)}
+  .term .bar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--panel);
+    border-bottom:1px solid var(--line)}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar .t{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .term pre{margin:0;padding:18px 20px;font-family:var(--mono);font-size:13px;line-height:1.7;
+    overflow-x:auto;color:#cdd6e2}
+  .term .c{color:var(--accent)} .term .g{color:var(--ok)} .term .b{color:var(--accent2)} .term .m{color:var(--dim)}
+
+  /* ticker */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:54px;
+    background:var(--panel);overflow:hidden;white-space:nowrap}
+  .ticker .run{display:inline-block;padding:14px 0;animation:scroll 28s linear infinite}
+  .ticker span{font-family:var(--mono);font-size:13px;color:var(--dim);margin:0 26px}
+  .ticker b{color:var(--accent2)}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* sections */
+  section{padding:64px 0}
+  .label{font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:8px}
+  h2{font-size:30px;margin:0 0 8px;letter-spacing:-.5px}
+  .sub{color:var(--dim);max-width:560px;margin-bottom:34px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;transition:.18s}
+  .card:hover{border-color:var(--accent2);transform:translateY(-3px)}
+  .card .n{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .card h3{margin:6px 0 8px;font-size:18px}
+  .card p{margin:0;color:var(--dim);font-size:14px}
+  .card .ico{font-size:22px}
+
+  /* download */
+  .dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .dl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column}
+  .dl.feat{border-color:var(--accent);box-shadow:0 0 0 1px rgba(245,166,35,.2)}
+  .dl .tag{font-family:var(--mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
+  .dl h3{margin:8px 0 4px;font-size:20px}
+  .dl .meta{font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:14px}
+  .dl ul{margin:0 0 18px;padding-left:18px;color:var(--dim);font-size:14px}
+  .dl ul li{margin:3px 0}
+  .dl .btn{margin-top:auto;justify-content:center}
+  .req{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+    font-size:14px;color:var(--dim)}
+  .req b{color:var(--text)}
+  .req code{font-family:var(--mono);background:#0b0f15;border:1px solid var(--line);border-radius:6px;
+    padding:2px 7px;color:var(--accent2)}
+
+  .note{display:flex;gap:12px;align-items:flex-start;background:rgba(240,93,93,.08);
+    border:1px solid rgba(240,93,93,.25);border-radius:10px;padding:14px 16px;color:#f3b0b0;font-size:14px;margin-top:26px}
+
+  /* install block */
+  .install{background:#0b0f15;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:16px}
+  .install pre{margin:0;font-family:var(--mono);font-size:13px;color:#cdd6e2;overflow-x:auto}
+  .install .m{color:var(--dim)} .install .c{color:var(--accent)}
+
+  /* cta band */
+  .band{background:linear-gradient(120deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:16px;padding:40px;text-align:center}
+  .band h2{font-size:26px}
+  .band .cta{justify-content:center;margin-top:18px}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
+  .foot{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+  .foot .logo{font-size:16px}
+  .foot .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+  .foot .links a{color:var(--dim);text-decoration:none;font-size:14px}
+  .foot .links a:hover{color:var(--text)}
+  .copy{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:18px}
+  @media(max-width:620px){.navlinks .hideM{display:none}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav">
+  <span class="logo"><span class="p">&gt;_</span>netcut</span>
+  <span class="madeby hideM">// made by ariya-tech.net</span>
+  <div class="navlinks">
+    <a href="#features" class="hideM">Features</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/ariya-tech/netcut" class="hideM">GitHub</a>
+    <a href="#download" class="btn primary">Download</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="status"><span class="d"></span> status: open source · v0.1.0 · MIT</span>
+  <h1>Your network, in full view.
+    <span class="u">= = = = = = = =</span></h1>
+  <p class="lede">netcut discovers every device on your LAN, shows live per-device traffic,
+    and lets you cut, throttle or schedule access — all from one terminal-grade dashboard.
+    For networks <b class="accent">you own or administer</b>.</p>
+  <div class="cta">
+    <a href="#download" class="btn primary">↓ Download for Windows</a>
+    <a href="https://github.com/ariya-tech/netcut" class="btn gh">★ View on GitHub</a>
+  </div>
+  <div class="trust">// no telemetry · runs locally · demo mode needs nothing</div>
+
+  <div class="term">
+    <div class="bar"><i style="background:#f05d5d"></i><i style="background:#f5a623"></i>
+      <i style="background:#52c77e"></i><span class="t">~/net — netcut</span></div>
+<pre><span class="c">$</span> netcut scan --iface Wi-Fi
+
+  <span class="m">IP              MAC                VENDOR         TYPE</span>
+  192.168.1.1     7e:67:44:3e:41:ed  <span class="b">Ubiquiti</span>       router
+  192.168.1.23    3c:5a:b4:1f:22:08  <span class="b">Apple</span>          phone
+  192.168.1.41    b8:27:eb:9a:14:ad  <span class="b">Raspberry Pi</span>   server
+  192.168.1.58    5c:cf:7f:aa:bb:cc  <span class="b">Espressif</span>      iot
+
+  <span class="g">4 devices found.</span>  dashboard → http://127.0.0.1:8777  <span class="m">▊</span></pre>
+  </div>
+</div></header>
+
+<div class="ticker"><div class="run">
+  <span><b>ARP + OS</b> discovery</span><span><b>live</b> bandwidth / sec</span>
+  <span>per-device <b>cut</b></span><span><b>throttle</b> %</span><span><b>scheduled</b> cuts</span>
+  <span><b>CSV / JSON</b> export</span><span><b>audit</b> log</span><span><b>system tray</b></span>
+  <span><b>DNS</b> + ports</span><span><b>device</b> naming</span>
+  <span><b>ARP + OS</b> discovery</span><span><b>live</b> bandwidth / sec</span>
+  <span>per-device <b>cut</b></span><span><b>throttle</b> %</span><span><b>scheduled</b> cuts</span>
+  <span><b>CSV / JSON</b> export</span><span><b>audit</b> log</span><span><b>system tray</b></span>
+  <span><b>DNS</b> + ports</span><span><b>device</b> naming</span>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <div class="label">// features</div>
+  <h2>Four commands. Full control.</h2>
+  <p class="sub">The whole toolkit for seeing and shaping traffic on a network you run.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">🔍</div><div class="n">scan(1)</div>
+      <h3>Discover</h3><p>ARP + OS-neighbour sweep lists every device: IP, MAC, vendor and guessed type. Flags new/unknown devices.</p></div>
+    <div class="card"><div class="ico">✂️</div><div class="n">cut(2)</div>
+      <h3>Cut</h3><p>Block a device's internet in one click and restore it instantly. Never touches the gateway or your own host.</p></div>
+    <div class="card"><div class="ico">📊</div><div class="n">monitor(3)</div>
+      <h3>Monitor</h3><p>Live per-device bandwidth (bytes/sec), packet counts, open ports and DNS lookups — metadata only, never payloads.</p></div>
+    <div class="card"><div class="ico">🗓️</div><div class="n">manage(4)</div>
+      <h3>Manage</h3><p>Name devices, throttle bandwidth, and schedule cuts (e.g. 23:00–07:00). Export to CSV/JSON. Every action is audit-logged.</p></div>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <div class="label">// download</div>
+  <h2>Deploy it in seconds.</h2>
+  <p class="sub">Standalone Windows builds — no Python needed. Pick the single file or the folder build.</p>
+  <div class="dls">
+    <div class="dl feat">
+      <span class="tag">recommended · single file</span>
+      <h3>netcut-portable.exe</h3>
+      <div class="meta">~27 MB · Windows x64 · one file</div>
+      <ul>
+        <li>Double-click to run (asks for admin)</li>
+        <li>Opens the dashboard + system tray</li>
+        <li>Everything bundled — nothing to install</li>
+      </ul>
+      <a href="./downloads/netcut-portable.exe" class="btn primary">↓ Download .exe</a>
+    </div>
+    <div class="dl">
+      <span class="tag">fastest start · folder</span>
+      <h3>netcut (folder .zip)</h3>
+      <div class="meta">~49 MB unzipped · instant launch</div>
+      <ul>
+        <li>Unzip and run <span class="mono">netcut.exe</span></li>
+        <li>No first-run extraction delay</li>
+        <li>Same features as the single file</li>
+      </ul>
+      <a href="./downloads/netcut-folder.zip" class="btn">↓ Download .zip</a>
+    </div>
+    <div class="dl">
+      <span class="tag">developers · source</span>
+      <h3>From source (pip)</h3>
+      <div class="meta">cross-platform · Python 3.9+</div>
+      <ul>
+        <li>Clone the repo &amp; <span class="mono">pip install .</span></li>
+        <li>Run <span class="mono">netcut web</span></li>
+        <li>Works on Windows / Linux / macOS</li>
+      </ul>
+      <a href="https://github.com/ariya-tech/netcut" class="btn gh">★ GitHub repo</a>
+    </div>
+  </div>
+
+  <div class="req">
+    <b>Requirements:</b> Windows 10/11 · <b>Npcap</b> for live capture (free — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>, tick “WinPcap API-compatible Mode”). Runs elevated (UAC). <b>Demo mode</b> (<span class="mono">netcut web --demo</span>) needs no Npcap and no admin.
+    <div class="install"><pre><span class="m"># or install from source — any OS</span>
+<span class="c">git</span> clone https://github.com/ariya-tech/netcut
+<span class="c">cd</span> netcut && <span class="c">pip</span> install .
+<span class="c">netcut</span> web --iface "Wi-Fi"     <span class="m"># dashboard → http://127.0.0.1:8777</span></pre></div>
+  </div>
+
+  <div class="note">⚠️ <div><b>Use responsibly.</b> netcut uses ARP spoofing to cut/throttle. Only run it on a
+    network you own or are authorised to administer. Using it against others' devices or networks may be illegal.</div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="band">
+    <div class="label" style="color:var(--accent2)">// open source</div>
+    <h2>Free, MIT-licensed, yours to fork.</h2>
+    <p class="dim" style="max-width:520px;margin:10px auto 0">Built in the open by Ariya-Tech. Read the code, file issues, send pull requests.</p>
+    <div class="cta">
+      <a href="https://github.com/ariya-tech/netcut" class="btn primary">★ Star on GitHub</a>
+      <a href="https://github.com/ariya-tech/netcut/releases" class="btn gh">Releases</a>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="foot">
+    <span class="logo"><span class="p">&gt;_</span>netcut</span>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/ariya-tech/netcut">GitHub</a>
+      <a href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a>
+    </div>
+  </div>
+  <div class="copy">© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · MIT License · netcut.ariya-tech.net</div>
+</div></footer>
+
+</body>
+</html>

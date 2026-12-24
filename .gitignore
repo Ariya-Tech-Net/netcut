@@ -1,0 +1,22 @@
+# Build artifacts
+build/
+dist/
+*.spec
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Packaged binaries (distributed via GitHub Releases, not committed)
+site/downloads/*.exe
+site/downloads/*.zip
+
+# Local runtime/config
+.netcut/
+*.log
+
+# Virtual envs / tooling
+.venv/
+venv/
+.vscode/
+.idea/
+npcap-*.exe

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netcut"
+version = "0.1.0"
+description = "LAN device scanner and ARP-based access controller for networks you own or administer."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Ariya-Tech", email = "info@ariya-tech.net" }]
+
+[project.urls]
+Homepage = "http://ariya-tech.net/"
+dependencies = [
+    "scapy>=2.5.0",
+    "psutil>=5.9.0",
+]
+
+[project.optional-dependencies]
+tray = ["pystray>=0.19", "Pillow>=9.0"]
+build = ["pyinstaller>=6.0", "pystray>=0.19", "Pillow>=9.0"]
+
+[project.scripts]
+netcut = "netcut.cli:main"
+
+[tool.setuptools]
+packages = ["netcut"]
+
+[tool.setuptools.package-data]
+netcut = ["static/*.html"]
