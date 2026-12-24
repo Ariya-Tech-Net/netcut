@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "LAN device scanner and ARP-based access controller for networks you own or administer."
 readme = "README.md"
 requires-python = ">=3.9"
-license = "MIT"
+license = { file = "LICENSE" }
 authors = [{ name = "Ariya-Tech", email = "info@ariya-tech.net" }]
 
 [project.urls]

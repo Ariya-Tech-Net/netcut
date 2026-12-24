@@ -4,7 +4,7 @@ A cross-platform CLI **and web dashboard** for managing a LAN **you own or
 administer** — discover devices, temporarily block a device's internet access,
 and measure per-device traffic.
 
-> **Open source** — built by **[Ariya-Tech](http://ariya-tech.net/)** ·
+> **Source-available · non-commercial** — by **[Ariya-Tech](http://ariya-tech.net/)** ·
 > <http://ariya-tech.net/>
 
 

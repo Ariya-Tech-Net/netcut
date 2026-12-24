@@ -7,8 +7,6 @@ __pycache__/
 *.pyc
 
 # Packaged binaries (distributed via GitHub Releases, not committed)
-site/downloads/*.exe
-site/downloads/*.zip
 
 # Local runtime/config
 .netcut/
