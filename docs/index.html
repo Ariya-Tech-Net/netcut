@@ -36,6 +36,8 @@
   .navlinks{display:flex;gap:20px;margin-left:auto;align-items:center}
   .navlinks a{color:var(--dim);text-decoration:none;font-size:14px;font-weight:500}
   .navlinks a:hover{color:var(--text)}
+  .lang{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer}
   .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:600;
     font-size:14px;text-decoration:none;border-radius:9px;padding:9px 16px;border:1px solid var(--line);
     background:var(--panel2);color:var(--text);cursor:pointer;transition:.15s}
@@ -104,7 +106,7 @@
   .req{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
     font-size:14px;color:var(--dim)}
   .req b{color:var(--text)}
-  .req code{font-family:var(--mono);background:#0b0f15;border:1px solid var(--line);border-radius:6px;
+  .req code,.req .mono{font-family:var(--mono);background:#0b0f15;border:1px solid var(--line);border-radius:6px;
     padding:2px 7px;color:var(--accent2)}
 
   .note{display:flex;gap:12px;align-items:flex-start;background:rgba(240,93,93,.08);
@@ -133,34 +135,48 @@
   .social a:hover{color:var(--accent);border-color:var(--accent2);transform:translateY(-2px)}
   .copy{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:18px}
   @media(max-width:620px){.navlinks .hideM{display:none}}
+
+  /* RTL (ar / fa) */
+  [dir=rtl] .navlinks{margin-left:0;margin-right:auto}
+  [dir=rtl] .foot .links{margin-left:0;margin-right:auto}
+  [dir=rtl] .dl ul{padding-left:0;padding-right:18px}
+  [dir=rtl] .madeby,[dir=rtl] .label,[dir=rtl] .trust,[dir=rtl] .status,[dir=rtl] .copy{direction:rtl}
+  /* keep terminal / code / filenames left-to-right */
+  .term,.term pre,.install,.install pre{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
 
 <nav><div class="wrap nav">
   <span class="logo"><span class="p">&gt;_</span>netcut</span>
-  <span class="madeby hideM">// made by ariya-tech.net</span>
+  <span class="madeby hideM" data-i18n="nav_made">// made by ariya-tech.net</span>
   <div class="navlinks">
-    <a href="#features" class="hideM">Features</a>
-    <a href="#download">Download</a>
+    <a href="#features" class="hideM" data-i18n="nav_features">Features</a>
+    <a href="#download" data-i18n="nav_download">Download</a>
     <a href="https://github.com/Ariya-Tech-Net/netcut" class="hideM">GitHub</a>
-    <a href="#download" class="btn primary">Download</a>
+    <select id="langSel" class="lang" onchange="setLang(this.value)" title="Language / اللغة / زبان / Dil">
+      <option value="en">🌐 EN · English</option>
+      <option value="ar">🌐 AR · العربية</option>
+      <option value="fa">🌐 FA · فارسی</option>
+      <option value="tr">🌐 TR · Türkçe</option>
+    </select>
+    <a href="#download" class="btn primary" data-i18n="nav_dlbtn">Download</a>
   </div>
 </div></nav>
 
 <header><div class="wrap">
-  <span class="status"><span class="d"></span> status: source-available · v0.1.0 · non-commercial</span>
-  <h1>Your network, in full view.
+  <span class="status"><span class="d"></span> <span data-i18n="status">status: source-available · v0.1.0 · non-commercial</span></span>
+  <h1><span data-i18n="h1">Your network, in full view.</span>
     <span class="u">= = = = = = = =</span></h1>
-  <p class="lede">netcut discovers every device on your LAN, shows live per-device traffic,
+  <p class="lede" data-i18n-html="lede">netcut discovers every device on your LAN, shows live per-device traffic,
     and lets you cut, throttle or schedule access — from a <b class="accent2">standalone desktop app</b>
     (no browser needed), in <b class="accent2">English, العربية, فارسی or Türkçe</b>.
     For networks <b class="accent">you own or administer</b>.</p>
   <div class="cta">
-    <a href="#download" class="btn primary">↓ Download for Windows</a>
-    <a href="https://github.com/Ariya-Tech-Net/netcut" class="btn gh">★ View on GitHub</a>
+    <a href="#download" class="btn primary" data-i18n="cta_dl">↓ Download for Windows</a>
+    <a href="https://github.com/Ariya-Tech-Net/netcut" class="btn gh" data-i18n="cta_gh">★ View on GitHub</a>
   </div>
-  <div class="trust">// no telemetry · runs locally · demo mode needs nothing</div>
+  <div class="trust" data-i18n="trust">// no telemetry · runs locally · demo mode needs nothing</div>
 
   <div class="term">
     <div class="bar"><i style="background:#f05d5d"></i><i style="background:#f5a623"></i>
@@ -189,84 +205,84 @@
 </div></div>
 
 <section id="features"><div class="wrap">
-  <div class="label">// features</div>
-  <h2>Four commands. Full control.</h2>
-  <p class="sub">The whole toolkit for seeing and shaping traffic on a network you run.</p>
+  <div class="label" data-i18n="feat_label">// features</div>
+  <h2 data-i18n="feat_h2">Four commands. Full control.</h2>
+  <p class="sub" data-i18n="feat_sub">The whole toolkit for seeing and shaping traffic on a network you run.</p>
   <div class="grid">
     <div class="card"><div class="ico">🔍</div><div class="n">scan(1)</div>
-      <h3>Discover</h3><p>ARP + OS-neighbour sweep lists every device: IP, MAC, vendor and guessed type. Flags new/unknown devices.</p></div>
+      <h3 data-i18n="f1_h">Discover</h3><p data-i18n="f1_p">ARP + OS-neighbour sweep lists every device: IP, MAC, vendor and guessed type. Flags new/unknown devices.</p></div>
     <div class="card"><div class="ico">✂️</div><div class="n">cut(2)</div>
-      <h3>Cut</h3><p>Block a device's internet in one click and restore it instantly. Never touches the gateway or your own host.</p></div>
+      <h3 data-i18n="f2_h">Cut</h3><p data-i18n="f2_p">Block a device's internet in one click and restore it instantly. Never touches the gateway or your own host.</p></div>
     <div class="card"><div class="ico">📊</div><div class="n">monitor(3)</div>
-      <h3>Monitor</h3><p>Live per-device bandwidth (bytes/sec), packet counts, open ports and DNS lookups — metadata only, never payloads.</p></div>
+      <h3 data-i18n="f3_h">Monitor</h3><p data-i18n="f3_p">Live per-device bandwidth (bytes/sec), packet counts, open ports and DNS lookups — metadata only, never payloads.</p></div>
     <div class="card"><div class="ico">🗓️</div><div class="n">manage(4)</div>
-      <h3>Manage</h3><p>Name devices, throttle bandwidth, and schedule cuts (e.g. 23:00–07:00). Export to CSV/JSON. Every action is audit-logged.</p></div>
+      <h3 data-i18n="f4_h">Manage</h3><p data-i18n="f4_p">Name devices, throttle bandwidth, and schedule cuts (e.g. 23:00–07:00). Export to CSV/JSON. Every action is audit-logged.</p></div>
   </div>
 </div></section>
 
 <section id="download"><div class="wrap">
-  <div class="label">// download</div>
-  <h2>Deploy it in seconds.</h2>
-  <p class="sub">Standalone Windows builds — no Python needed. Pick the single file or the folder build.</p>
+  <div class="label" data-i18n="dl_label">// download</div>
+  <h2 data-i18n="dl_h2">Deploy it in seconds.</h2>
+  <p class="sub" data-i18n="dl_sub">Standalone Windows builds — no Python needed. Pick the single file or the folder build.</p>
   <div class="dls">
     <div class="dl feat">
-      <span class="tag">recommended · single file</span>
+      <span class="tag" data-i18n="d1_tag">recommended · single file</span>
       <h3>netcut-portable.exe</h3>
-      <div class="meta">~27 MB · Windows x64 · one file</div>
+      <div class="meta" data-i18n="d1_meta">~27 MB · Windows x64 · one file</div>
       <ul>
-        <li>Double-click to run (asks for admin)</li>
-        <li>Opens the dashboard + system tray</li>
-        <li>Everything bundled — nothing to install</li>
+        <li data-i18n="d1_li1">Double-click to run (asks for admin)</li>
+        <li data-i18n="d1_li2">Opens the dashboard + system tray</li>
+        <li data-i18n="d1_li3">Everything bundled — nothing to install</li>
       </ul>
-      <a href="https://github.com/Ariya-Tech-Net/netcut/releases/latest/download/netcut-portable.exe" class="btn primary">↓ Download .exe</a>
+      <a href="https://github.com/Ariya-Tech-Net/netcut/releases/latest/download/netcut-portable.exe" class="btn primary" data-i18n="d1_btn">↓ Download .exe</a>
     </div>
     <div class="dl">
-      <span class="tag">fastest start · folder</span>
-      <h3>netcut (folder .zip)</h3>
-      <div class="meta">~49 MB unzipped · instant launch</div>
+      <span class="tag" data-i18n="d2_tag">fastest start · folder</span>
+      <h3 data-i18n="d2_h">netcut (folder .zip)</h3>
+      <div class="meta" data-i18n="d2_meta">~49 MB unzipped · instant launch</div>
       <ul>
-        <li>Unzip and run <span class="mono">netcut.exe</span></li>
-        <li>No first-run extraction delay</li>
-        <li>Same features as the single file</li>
+        <li data-i18n-html="d2_li1">Unzip and run <span class="mono">netcut.exe</span></li>
+        <li data-i18n="d2_li2">No first-run extraction delay</li>
+        <li data-i18n="d2_li3">Same features as the single file</li>
       </ul>
-      <a href="https://github.com/Ariya-Tech-Net/netcut/releases/latest/download/netcut-folder.zip" class="btn">↓ Download .zip</a>
+      <a href="https://github.com/Ariya-Tech-Net/netcut/releases/latest/download/netcut-folder.zip" class="btn" data-i18n="d2_btn">↓ Download .zip</a>
     </div>
     <div class="dl">
-      <span class="tag">developers · source</span>
-      <h3>From source (pip)</h3>
-      <div class="meta">cross-platform · Python 3.9+</div>
+      <span class="tag" data-i18n="d3_tag">developers · source</span>
+      <h3 data-i18n="d3_h">From source (pip)</h3>
+      <div class="meta" data-i18n="d3_meta">cross-platform · Python 3.9+</div>
       <ul>
-        <li>Clone the repo &amp; <span class="mono">pip install .</span></li>
-        <li>Run <span class="mono">netcut web</span></li>
-        <li>Works on Windows / Linux / macOS</li>
+        <li data-i18n-html="d3_li1">Clone the repo &amp; <span class="mono">pip install .</span></li>
+        <li data-i18n-html="d3_li2">Run <span class="mono">netcut web</span></li>
+        <li data-i18n="d3_li3">Works on Windows / Linux / macOS</li>
       </ul>
-      <a href="https://github.com/Ariya-Tech-Net/netcut" class="btn gh">★ GitHub repo</a>
+      <a href="https://github.com/Ariya-Tech-Net/netcut" class="btn gh" data-i18n="d3_btn">★ GitHub repo</a>
     </div>
   </div>
 
   <div class="req">
-    <b>Requirements:</b> Windows 10/11 · <b>Npcap</b> for live capture (free — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>, tick “WinPcap API-compatible Mode”). Runs elevated (UAC). <b>Demo mode</b> (<span class="mono">netcut web --demo</span>) needs no Npcap and no admin.
+    <span data-i18n-html="req_body"><b>Requirements:</b> Windows 10/11 · <b>Npcap</b> for live capture (free — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>, tick “WinPcap API-compatible Mode”). Runs elevated (UAC). <b>Demo mode</b> (<span class="mono">netcut web --demo</span>) needs no Npcap and no admin.</span>
     <div class="install"><pre><span class="m"># or install from source — any OS</span>
 <span class="c">git</span> clone https://github.com/Ariya-Tech-Net/netcut
 <span class="c">cd</span> netcut && <span class="c">pip</span> install .
 <span class="c">netcut</span> web --iface "Wi-Fi"     <span class="m"># dashboard → http://127.0.0.1:8777</span></pre></div>
   </div>
 
-  <div class="note">⚠️ <div><b>Use responsibly.</b> netcut uses ARP spoofing to cut/throttle. Only run it on a
+  <div class="note">⚠️ <div data-i18n-html="note_body"><b>Use responsibly.</b> netcut uses ARP spoofing to cut/throttle. Only run it on a
     network you own or are authorised to administer. Using it against others' devices or networks may be illegal.</div></div>
 </div></section>
 
 <section><div class="wrap">
   <div class="band">
-    <div class="label" style="color:var(--accent2)">// license</div>
-    <h2>Free for non-commercial use.</h2>
-    <p class="dim" style="max-width:560px;margin:10px auto 0">Source-available and free for personal, educational and research use.
+    <div class="label" style="color:var(--accent2)" data-i18n="lic_label">// license</div>
+    <h2 data-i18n="lic_h2">Free for non-commercial use.</h2>
+    <p class="dim" style="max-width:560px;margin:10px auto 0" data-i18n-html="lic_p">Source-available and free for personal, educational and research use.
       The netcut and Ariya-Tech names and logo may not be changed or rebranded, and commercial use needs written
       permission — see the <a class="accent2" href="https://github.com/Ariya-Tech-Net/netcut/blob/main/LICENSE" style="text-decoration:none">license</a>.
       Commercial licensing: <span class="mono">info@ariya-tech.net</span>.</p>
     <div class="cta">
-      <a href="https://github.com/Ariya-Tech-Net/netcut" class="btn primary">★ View on GitHub</a>
-      <a href="https://github.com/Ariya-Tech-Net/netcut/releases" class="btn gh">Releases</a>
+      <a href="https://github.com/Ariya-Tech-Net/netcut" class="btn primary" data-i18n="lic_btn1">★ View on GitHub</a>
+      <a href="https://github.com/Ariya-Tech-Net/netcut/releases" class="btn gh" data-i18n="lic_btn2">Releases</a>
     </div>
   </div>
 </div></section>
@@ -275,8 +291,8 @@
   <div class="foot">
     <span class="logo"><span class="p">&gt;_</span>netcut</span>
     <div class="links">
-      <a href="#features">Features</a>
-      <a href="#download">Download</a>
+      <a href="#features" data-i18n="foot_features">Features</a>
+      <a href="#download" data-i18n="foot_download">Download</a>
       <a href="https://github.com/Ariya-Tech-Net/netcut">GitHub</a>
       <a href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a>
     </div>
@@ -299,8 +315,150 @@
     <a href="mailto:support@ariya-tech.net" title="Email" aria-label="Email">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1zm9 7.1L4.3 7H3v.3l9 5.9 9-5.9V7h-1.3L12 12.1z"/></svg></a>
   </div>
-  <div class="copy">© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · Non-commercial license · netcut.ariya-tech.net</div>
+  <div class="copy" data-i18n-html="copy">© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · Non-commercial license · netcut.ariya-tech.net</div>
 </div></footer>
+
+<script>
+const I18N = {
+  en:{
+    nav_made:"// made by ariya-tech.net", nav_features:"Features", nav_download:"Download", nav_dlbtn:"Download",
+    status:"status: source-available · v0.1.0 · non-commercial",
+    h1:"Your network, in full view.",
+    lede:'netcut discovers every device on your LAN, shows live per-device traffic, and lets you cut, throttle or schedule access — from a <b class="accent2">standalone desktop app</b> (no browser needed), in <b class="accent2">English, العربية, فارسی or Türkçe</b>. For networks <b class="accent">you own or administer</b>.',
+    cta_dl:"↓ Download for Windows", cta_gh:"★ View on GitHub",
+    trust:"// no telemetry · runs locally · demo mode needs nothing",
+    feat_label:"// features", feat_h2:"Four commands. Full control.",
+    feat_sub:"The whole toolkit for seeing and shaping traffic on a network you run.",
+    f1_h:"Discover", f1_p:"ARP + OS-neighbour sweep lists every device: IP, MAC, vendor and guessed type. Flags new/unknown devices.",
+    f2_h:"Cut", f2_p:"Block a device's internet in one click and restore it instantly. Never touches the gateway or your own host.",
+    f3_h:"Monitor", f3_p:"Live per-device bandwidth (bytes/sec), packet counts, open ports and DNS lookups — metadata only, never payloads.",
+    f4_h:"Manage", f4_p:"Name devices, throttle bandwidth, and schedule cuts (e.g. 23:00–07:00). Export to CSV/JSON. Every action is audit-logged.",
+    dl_label:"// download", dl_h2:"Deploy it in seconds.",
+    dl_sub:"Standalone Windows builds — no Python needed. Pick the single file or the folder build.",
+    d1_tag:"recommended · single file", d1_meta:"~27 MB · Windows x64 · one file",
+    d1_li1:"Double-click to run (asks for admin)", d1_li2:"Opens the dashboard + system tray", d1_li3:"Everything bundled — nothing to install", d1_btn:"↓ Download .exe",
+    d2_tag:"fastest start · folder", d2_h:"netcut (folder .zip)", d2_meta:"~49 MB unzipped · instant launch",
+    d2_li1:'Unzip and run <span class="mono">netcut.exe</span>', d2_li2:"No first-run extraction delay", d2_li3:"Same features as the single file", d2_btn:"↓ Download .zip",
+    d3_tag:"developers · source", d3_h:"From source (pip)", d3_meta:"cross-platform · Python 3.9+",
+    d3_li1:'Clone the repo &amp; <span class="mono">pip install .</span>', d3_li2:'Run <span class="mono">netcut web</span>', d3_li3:"Works on Windows / Linux / macOS", d3_btn:"★ GitHub repo",
+    req_body:'<b>Requirements:</b> Windows 10/11 · <b>Npcap</b> for live capture (free — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>, tick “WinPcap API-compatible Mode”). Runs elevated (UAC). <b>Demo mode</b> (<span class="mono">netcut web --demo</span>) needs no Npcap and no admin.',
+    note_body:"<b>Use responsibly.</b> netcut uses ARP spoofing to cut/throttle. Only run it on a network you own or are authorised to administer. Using it against others' devices or networks may be illegal.",
+    lic_label:"// license", lic_h2:"Free for non-commercial use.",
+    lic_p:'Source-available and free for personal, educational and research use. The netcut and Ariya-Tech names and logo may not be changed or rebranded, and commercial use needs written permission — see the <a class="accent2" href="https://github.com/Ariya-Tech-Net/netcut/blob/main/LICENSE" style="text-decoration:none">license</a>. Commercial licensing: <span class="mono">info@ariya-tech.net</span>.',
+    lic_btn1:"★ View on GitHub", lic_btn2:"Releases",
+    foot_features:"Features", foot_download:"Download",
+    copy:'© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · Non-commercial license · netcut.ariya-tech.net'
+  },
+  ar:{
+    nav_made:"// من إنتاج ariya-tech.net", nav_features:"الميزات", nav_download:"التنزيل", nav_dlbtn:"تنزيل",
+    status:"الحالة: مصدر متاح · v0.1.0 · غير تجاري",
+    h1:"شبكتك، أمام عينيك بالكامل.",
+    lede:'يكتشف netcut كل جهاز على شبكتك المحلية، ويعرض حركة المرور لكل جهاز مباشرةً، ويتيح لك قطع الوصول أو تقييده أو جدولته — من <b class="accent2">تطبيق سطح مكتب مستقل</b> (دون متصفح)، باللغات <b class="accent2">الإنجليزية والعربية والفارسية والتركية</b>. لشبكات <b class="accent">تملكها أو تديرها</b>.',
+    cta_dl:"↓ تنزيل لويندوز", cta_gh:"★ عرض على GitHub",
+    trust:"// بلا تتبّع · يعمل محليًا · الوضع التجريبي لا يحتاج شيئًا",
+    feat_label:"// الميزات", feat_h2:"أربعة أوامر. تحكّم كامل.",
+    feat_sub:"مجموعة الأدوات الكاملة لرؤية حركة المرور والتحكّم بها على شبكة تديرها.",
+    f1_h:"اكتشاف", f1_p:"مسح ARP وجيران الشبكة يسرد كل جهاز: IP وMAC والمُصنّع والنوع المُقدَّر، ويُبرز الأجهزة الجديدة/غير المعروفة.",
+    f2_h:"قطع", f2_p:"اقطع إنترنت أي جهاز بنقرة واحدة واستعِده فورًا. لا يمسّ البوّابة أو جهازك أبدًا.",
+    f3_h:"مراقبة", f3_p:"عرض مباشر لعرض النطاق لكل جهاز (بايت/ث) وعدد الحِزم والمنافذ المفتوحة واستعلامات DNS — بيانات وصفية فقط، لا محتوى.",
+    f4_h:"إدارة", f4_p:"سمِّ الأجهزة، وقيّد عرض النطاق، وجدوِل عمليات القطع (مثلاً 23:00–07:00). صدّر إلى CSV/JSON. كل إجراء مُسجَّل.",
+    dl_label:"// التنزيل", dl_h2:"انشره في ثوانٍ.",
+    dl_sub:"نسخ ويندوز مستقلة — دون حاجة إلى Python. اختر الملف الواحد أو نسخة المجلد.",
+    d1_tag:"مُستحسَن · ملف واحد", d1_meta:"~27 ميغابايت · ويندوز x64 · ملف واحد",
+    d1_li1:"انقر نقرًا مزدوجًا للتشغيل (يطلب صلاحيات المسؤول)", d1_li2:"يفتح لوحة التحكم + علبة النظام", d1_li3:"كل شيء مُضمَّن — لا شيء للتثبيت", d1_btn:"↓ تنزيل .exe",
+    d2_tag:"أسرع بدء · مجلد", d2_h:"netcut (مجلد .zip)", d2_meta:"~49 ميغابايت بعد فك الضغط · تشغيل فوري",
+    d2_li1:'فُكّ الضغط وشغّل <span class="mono">netcut.exe</span>', d2_li2:"دون تأخير استخراج عند أول تشغيل", d2_li3:"نفس ميزات الملف الواحد", d2_btn:"↓ تنزيل .zip",
+    d3_tag:"للمطوّرين · المصدر", d3_h:"من المصدر (pip)", d3_meta:"متعدد المنصّات · Python 3.9+",
+    d3_li1:'استنسخ المستودع و <span class="mono">pip install .</span>', d3_li2:'شغّل <span class="mono">netcut web</span>', d3_li3:"يعمل على ويندوز / لينكس / macOS", d3_btn:"★ مستودع GitHub",
+    req_body:'<b>المتطلبات:</b> ويندوز 10/11 · <b>Npcap</b> للالتقاط المباشر (مجاني — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>، فعّل «WinPcap API-compatible Mode»). يعمل بصلاحيات مرتفعة (UAC). <b>الوضع التجريبي</b> (<span class="mono">netcut web --demo</span>) لا يحتاج Npcap ولا صلاحيات مسؤول.',
+    note_body:"<b>استخدمه بمسؤولية.</b> يستخدم netcut خداع ARP للقطع/التقييد. شغّله فقط على شبكة تملكها أو مخوَّل لإدارتها. استخدامه ضد أجهزة أو شبكات الآخرين قد يكون غير قانوني.",
+    lic_label:"// الترخيص", lic_h2:"مجاني للاستخدام غير التجاري.",
+    lic_p:'المصدر متاح ومجاني للاستخدام الشخصي والتعليمي والبحثي. لا يجوز تغيير أو إعادة تسمية اسمَي netcut وAriya-Tech أو شعارهما، ويتطلب الاستخدام التجاري إذنًا مكتوبًا — راجع <a class="accent2" href="https://github.com/Ariya-Tech-Net/netcut/blob/main/LICENSE" style="text-decoration:none">الترخيص</a>. للترخيص التجاري: <span class="mono">info@ariya-tech.net</span>.',
+    lic_btn1:"★ عرض على GitHub", lic_btn2:"الإصدارات",
+    foot_features:"الميزات", foot_download:"التنزيل",
+    copy:'© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · ترخيص غير تجاري · netcut.ariya-tech.net'
+  },
+  fa:{
+    nav_made:"// ساخته‌ی ariya-tech.net", nav_features:"امکانات", nav_download:"دانلود", nav_dlbtn:"دانلود",
+    status:"وضعیت: متن‌باز در دسترس · v0.1.0 · غیرتجاری",
+    h1:"شبکه‌ی شما، به‌طور کامل در دید.",
+    lede:'netcut هر دستگاه را در شبکه‌ی محلی شما شناسایی می‌کند، ترافیک زنده‌ی هر دستگاه را نشان می‌دهد و امکان قطع، محدودسازی یا زمان‌بندی دسترسی را می‌دهد — از طریق یک <b class="accent2">برنامه‌ی دسکتاپ مستقل</b> (بدون نیاز به مرورگر)، به زبان‌های <b class="accent2">انگلیسی، عربی، فارسی و ترکی</b>. برای شبکه‌هایی که <b class="accent">مالک یا مدیر آن هستید</b>.',
+    cta_dl:"↓ دانلود برای ویندوز", cta_gh:"★ مشاهده در GitHub",
+    trust:"// بدون ردیابی · اجرای محلی · حالت نمایشی به چیزی نیاز ندارد",
+    feat_label:"// امکانات", feat_h2:"چهار فرمان. کنترل کامل.",
+    feat_sub:"جعبه‌ابزار کامل برای دیدن و شکل‌دادن به ترافیک در شبکه‌ای که مدیریت می‌کنید.",
+    f1_h:"کشف", f1_p:"پویش ARP و همسایه‌های شبکه هر دستگاه را فهرست می‌کند: IP، MAC، سازنده و نوع حدس‌زده‌شده، و دستگاه‌های جدید/ناشناخته را علامت می‌زند.",
+    f2_h:"قطع", f2_p:"اینترنت هر دستگاه را با یک کلیک قطع و فوراً بازگردانید. هرگز به دروازه یا رایانه‌ی خودتان دست نمی‌زند.",
+    f3_h:"پایش", f3_p:"پهنای‌باند زنده‌ی هر دستگاه (بایت/ثانیه)، شمار بسته‌ها، پورت‌های باز و درخواست‌های DNS — فقط فراداده، نه محتوا.",
+    f4_h:"مدیریت", f4_p:"دستگاه‌ها را نام‌گذاری کنید، پهنای‌باند را محدود کنید و قطع‌ها را زمان‌بندی کنید (مثلاً ۲۳:۰۰–۰۷:۰۰). خروجی CSV/JSON. هر اقدام ثبت می‌شود.",
+    dl_label:"// دانلود", dl_h2:"در چند ثانیه مستقر کنید.",
+    dl_sub:"نسخه‌های مستقل ویندوز — بدون نیاز به Python. فایل تکی یا نسخه‌ی پوشه‌ای را انتخاب کنید.",
+    d1_tag:"پیشنهادی · فایل تکی", d1_meta:"~۲۷ مگابایت · ویندوز x64 · یک فایل",
+    d1_li1:"برای اجرا دوبار کلیک کنید (دسترسی مدیر می‌خواهد)", d1_li2:"داشبورد + سینی سیستم را باز می‌کند", d1_li3:"همه‌چیز همراه است — چیزی برای نصب نیست", d1_btn:"↓ دانلود .exe",
+    d2_tag:"سریع‌ترین شروع · پوشه", d2_h:"netcut (پوشه‌ی .zip)", d2_meta:"~۴۹ مگابایت پس از استخراج · اجرای فوری",
+    d2_li1:'از حالت فشرده خارج کنید و <span class="mono">netcut.exe</span> را اجرا کنید', d2_li2:"بدون تأخیر استخراج در اولین اجرا", d2_li3:"همان امکانات فایل تکی", d2_btn:"↓ دانلود .zip",
+    d3_tag:"توسعه‌دهندگان · کد منبع", d3_h:"از کد منبع (pip)", d3_meta:"چندسکویی · Python 3.9+",
+    d3_li1:'مخزن را کلون کنید و <span class="mono">pip install .</span>', d3_li2:'اجرا کنید <span class="mono">netcut web</span>', d3_li3:"روی ویندوز / لینوکس / macOS کار می‌کند", d3_btn:"★ مخزن GitHub",
+    req_body:'<b>پیش‌نیازها:</b> ویندوز ۱۰/۱۱ · <b>Npcap</b> برای ضبط زنده (رایگان — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>، گزینه‌ی «WinPcap API-compatible Mode» را تیک بزنید). با دسترسی بالا (UAC) اجرا می‌شود. <b>حالت نمایشی</b> (<span class="mono">netcut web --demo</span>) به Npcap و دسترسی مدیر نیاز ندارد.',
+    note_body:"<b>مسئولانه استفاده کنید.</b> netcut برای قطع/محدودسازی از ARP spoofing استفاده می‌کند. فقط روی شبکه‌ای که مالک یا مجاز به مدیریت آن هستید اجرا کنید. استفاده علیه دستگاه‌ها یا شبکه‌های دیگران ممکن است غیرقانونی باشد.",
+    lic_label:"// مجوز", lic_h2:"رایگان برای استفاده‌ی غیرتجاری.",
+    lic_p:'کد منبع در دسترس و برای استفاده‌ی شخصی، آموزشی و پژوهشی رایگان است. نام‌ها و نشان netcut و Ariya-Tech را نمی‌توان تغییر داد یا تغییر برند داد، و استفاده‌ی تجاری به اجازه‌ی کتبی نیاز دارد — <a class="accent2" href="https://github.com/Ariya-Tech-Net/netcut/blob/main/LICENSE" style="text-decoration:none">مجوز</a> را ببینید. مجوز تجاری: <span class="mono">info@ariya-tech.net</span>.',
+    lic_btn1:"★ مشاهده در GitHub", lic_btn2:"نسخه‌ها",
+    foot_features:"امکانات", foot_download:"دانلود",
+    copy:'© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · مجوز غیرتجاری · netcut.ariya-tech.net'
+  },
+  tr:{
+    nav_made:"// ariya-tech.net tarafından", nav_features:"Özellikler", nav_download:"İndir", nav_dlbtn:"İndir",
+    status:"durum: kaynağı açık · v0.1.0 · ticari değil",
+    h1:"Ağınız, eksiksiz görünümde.",
+    lede:'netcut ağınızdaki her cihazı keşfeder, cihaz başına canlı trafiği gösterir ve erişimi kesmenize, kısıtlamanıza veya zamanlamanıza olanak tanır — <b class="accent2">bağımsız bir masaüstü uygulamasıyla</b> (tarayıcı gerekmez), <b class="accent2">İngilizce, Arapça, Farsça veya Türkçe</b> dillerinde. <b class="accent">Sahibi olduğunuz veya yönettiğiniz</b> ağlar için.',
+    cta_dl:"↓ Windows için indir", cta_gh:"★ GitHub'da görüntüle",
+    trust:"// telemetri yok · yerel çalışır · demo modu hiçbir şey gerektirmez",
+    feat_label:"// özellikler", feat_h2:"Dört komut. Tam kontrol.",
+    feat_sub:"Yönettiğiniz bir ağdaki trafiği görmek ve şekillendirmek için eksiksiz araç takımı.",
+    f1_h:"Keşfet", f1_p:"ARP + OS-komşu taraması her cihazı listeler: IP, MAC, üretici ve tahmini tür; yeni/bilinmeyen cihazları işaretler.",
+    f2_h:"Kes", f2_p:"Bir cihazın internetini tek tıkla kesin ve anında geri verin. Ağ geçidine veya kendi makinenize asla dokunmaz.",
+    f3_h:"İzle", f3_p:"Cihaz başına canlı bant genişliği (bayt/sn), paket sayıları, açık portlar ve DNS sorguları — yalnızca meta veri, asla içerik.",
+    f4_h:"Yönet", f4_p:"Cihazları adlandırın, bant genişliğini kısın ve kesintileri zamanlayın (ör. 23:00–07:00). CSV/JSON'a aktarın. Her işlem kayıt altına alınır.",
+    dl_label:"// indir", dl_h2:"Saniyeler içinde dağıtın.",
+    dl_sub:"Bağımsız Windows sürümleri — Python gerekmez. Tek dosyayı veya klasör sürümünü seçin.",
+    d1_tag:"önerilen · tek dosya", d1_meta:"~27 MB · Windows x64 · tek dosya",
+    d1_li1:"Çalıştırmak için çift tıklayın (yönetici ister)", d1_li2:"Panoyu + sistem tepsisini açar", d1_li3:"Her şey pakette — kurulum yok", d1_btn:"↓ .exe indir",
+    d2_tag:"en hızlı başlangıç · klasör", d2_h:"netcut (klasör .zip)", d2_meta:"~49 MB açılmış · anında başlatma",
+    d2_li1:'Açın ve <span class="mono">netcut.exe</span> çalıştırın', d2_li2:"İlk çalıştırmada çıkarma gecikmesi yok", d2_li3:"Tek dosyayla aynı özellikler", d2_btn:"↓ .zip indir",
+    d3_tag:"geliştiriciler · kaynak", d3_h:"Kaynaktan (pip)", d3_meta:"çok platformlu · Python 3.9+",
+    d3_li1:'Depoyu klonlayın &amp; <span class="mono">pip install .</span>', d3_li2:'Çalıştırın <span class="mono">netcut web</span>', d3_li3:"Windows / Linux / macOS üzerinde çalışır", d3_btn:"★ GitHub deposu",
+    req_body:'<b>Gereksinimler:</b> Windows 10/11 · canlı yakalama için <b>Npcap</b> (ücretsiz — <a class="accent2" href="https://npcap.com" target="_blank" rel="noopener">npcap.com</a>, “WinPcap API-compatible Mode” kutusunu işaretleyin). Yükseltilmiş (UAC) çalışır. <b>Demo modu</b> (<span class="mono">netcut web --demo</span>) Npcap ve yönetici gerektirmez.',
+    note_body:"<b>Sorumlu kullanın.</b> netcut, kesme/kısma için ARP sahtekarlığı kullanır. Yalnızca sahibi olduğunuz veya yönetmeye yetkili olduğunuz bir ağda çalıştırın. Başkalarının cihaz veya ağlarına karşı kullanmak yasa dışı olabilir.",
+    lic_label:"// lisans", lic_h2:"Ticari olmayan kullanım için ücretsiz.",
+    lic_p:'Kaynağı açıktır ve kişisel, eğitim ve araştırma kullanımı için ücretsizdir. netcut ve Ariya-Tech adları ile logosu değiştirilemez veya yeniden markalanamaz; ticari kullanım yazılı izin gerektirir — <a class="accent2" href="https://github.com/Ariya-Tech-Net/netcut/blob/main/LICENSE" style="text-decoration:none">lisansa</a> bakın. Ticari lisanslama: <span class="mono">info@ariya-tech.net</span>.',
+    lic_btn1:"★ GitHub'da görüntüle", lic_btn2:"Sürümler",
+    foot_features:"Özellikler", foot_download:"İndir",
+    copy:'© 2026 <a class="accent2" style="text-decoration:none" href="https://ariya-tech.net" target="_blank" rel="noopener">Ariya-Tech</a> · ariya-tech.net · Ticari olmayan lisans · netcut.ariya-tech.net'
+  }
+};
+const RTL = {ar:1, fa:1};
+function t(k){ const l = document.documentElement.getAttribute('data-lang')||'en'; return (I18N[l]&&I18N[l][k]) || I18N.en[k] || k; }
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+}
+function setLang(l){
+  if(!I18N[l]) l='en';
+  document.documentElement.setAttribute('data-lang', l);
+  document.documentElement.lang = l;
+  document.documentElement.dir = RTL[l] ? 'rtl' : 'ltr';
+  try{ localStorage.setItem('netcut_site_lang', l); }catch(e){}
+  const sel = document.getElementById('langSel'); if(sel) sel.value = l;
+  applyI18n();
+}
+(function(){
+  let l = null;
+  try{ l = localStorage.getItem('netcut_site_lang'); }catch(e){}
+  if(!l){ const n=(navigator.language||'en').slice(0,2).toLowerCase(); l = I18N[n] ? n : 'en'; }
+  setLang(l);
+})();
+</script>
 
 </body>
 </html>
