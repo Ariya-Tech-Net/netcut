@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-lang="ar">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -455,7 +455,7 @@ function setLang(l){
 (function(){
   let l = null;
   try{ l = localStorage.getItem('netcut_site_lang'); }catch(e){}
-  if(!l){ const n=(navigator.language||'en').slice(0,2).toLowerCase(); l = I18N[n] ? n : 'en'; }
+  if(!l){ l = 'ar'; }   /* default language */
   setLang(l);
 })();
 </script>
